@@ -10,7 +10,7 @@ This project provides the following:
 * [IoT Operations Quickstart](./quickstart/readme.md) — automated deployment on real edge hardware (Ubuntu/K3s) or a single Windows machine (AKS Edge Essentials)
 * MQTT Device Simulator
 * Edge modules: factory equipment simulator, MQTT historian
-* Samples for auth servers, WASM dataflow operators, custom RBAC, observability, and more
+* Samples for auth servers, WASM dataflow operators, custom RBAC, and more
 
 > [!IMPORTANT]
 > Codespaces are easy to setup quickly and tear down later, but they're not suitable for performance evaluation or scale testing. For those scenarios, use the [IoT Operations Quickstart](./quickstart/readme.md) or a validated environment from the official documentation.
@@ -72,6 +72,15 @@ See the [Advanced Guide](./quickstart/README_ADVANCED.md) for detailed technical
 ```
 
 See [Organization docs](./docs/ORGANIZATION.md) for conventions and contribution guidelines.
+
+## Product deployment and monitoring assets
+
+The following product assets are maintained in the
+[Azure IoT Operations repository](https://github.com/Azure/azure-iot-operations):
+
+* [Unified observability dashboard](https://github.com/Azure/azure-iot-operations/blob/main/samples/observability/instructions.md)
+* [Tanzu namespace configuration](https://github.com/Azure/azure-iot-operations/tree/main/samples/tanzu-config)
+* [ACSA resource provider configuration](https://github.com/Azure/azure-iot-operations/tree/main/samples/acsa-config)
 
 ## Contributing
 
