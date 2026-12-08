@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a questions
+    url: https://github.com/Azure-Samples/explore-iot-operations/discussions
+    about: For general questions
