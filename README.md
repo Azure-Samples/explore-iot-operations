@@ -1,6 +1,6 @@
-# Explore IoT Operations
+# Explore Digital Operations
 
-This repo is the source of tools, samples, quickstarts, tutorials, and other resources for customers of Azure IoT Operations.
+This repo is the source of tools, samples, quickstarts, tutorials, and other resources for customers of Digital Operations:  Azure IoT Operations, Azure Device Registry, and Azure IoT Hub.
 
 ## Features
 
@@ -15,7 +15,6 @@ This project provides the following:
 > [!IMPORTANT]
 > Codespaces are easy to setup quickly and tear down later, but they're not suitable for performance evaluation or scale testing. For those scenarios, use the [IoT Operations Quickstart](./quickstart/readme.md) or a validated environment from the official documentation.
 >
-
 
 ## Getting Started
 
@@ -39,9 +38,9 @@ This project provides the following:
    az connectedk8s connect -n $CLUSTER_NAME -g $RESOURCE_GROUP -l $LOCATION
    ```
 
-2. Follow [Azure IoT Operations docs](https://learn.microsoft.com/azure/iot-operations/get-started/quickstart-deploy?tabs=codespaces) to finish deploying.
+1. Follow [Azure IoT Operations docs](https://learn.microsoft.com/azure/iot-operations/get-started/quickstart-deploy?tabs=codespaces) to finish deploying.
 
-3. Explore!
+1. Explore!
 
 ### Option B: IoT Operations Quickstart (deploy on your own hardware or VM)
 
