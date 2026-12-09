@@ -72,6 +72,12 @@ See the [Advanced Guide](./quickstart/README_ADVANCED.md) for detailed technical
 
 See [Organization docs](./docs/ORGANIZATION.md) for conventions and contribution guidelines.
 
+## Need support?
+
+Refer to [SUPPORT.md](SUPPORT.md) for guidance on reporting bugs, requesting features and getting assistance.
+
+For security related issues, please follow the guidance outlined in [SECURITY.md](SECURITY.md).
+
 ## Contributing
 
 Please view the developer guides in the docs directory to get started with contributions. Get started with the [Organization docs](./docs/ORGANIZATION.md) and [Code of Conduct](CODE_OF_CONDUCT.md).
