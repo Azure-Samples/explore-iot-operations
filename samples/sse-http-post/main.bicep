@@ -24,6 +24,13 @@ param dataflowEndpointName string = 'default'
 @description('Name of the existing registry endpoint used to pull the built-in graph artifacts.')
 param registryEndpointName string = 'default'
 
+@description('Deploy the sample HTTP/REST connector template. Set false when reusing an existing compatible Microsoft.Http connector.')
+param shouldDeployHttpConnector bool = true
+
+@minLength(1)
+@description('Matching native HTTP/REST runtime and metadata version supported by the installed AIO release.')
+param httpConnectorVersion string = '1.4.2'
+
 @description('Whether the graph and tick asset are enabled. Disable before cleanup.')
 param isEnabled bool = true
 
@@ -72,6 +79,61 @@ var edgeLocation = {
   type: 'CustomLocation'
 }
 
+resource httpConnector 'Microsoft.IoTOperations/instances/akriConnectorTemplates@2026-03-01' = if (shouldDeployHttpConnector) {
+  parent: aioInstance
+  name: '${sampleName}-rest'
+  extendedLocation: edgeLocation
+  properties: {
+    connectorMetadataRef: 'mcr.microsoft.com/azureiotoperations/akri-connectors/rest-metadata:${httpConnectorVersion}'
+    deviceInboundEndpointTypes: [
+      {
+        endpointType: 'Microsoft.Http'
+        version: '1.0'
+      }
+    ]
+    diagnostics: {
+      logs: {
+        level: 'info'
+      }
+    }
+    mqttConnectionConfiguration: {
+      host: 'aio-broker:18883'
+      protocol: 'Mqtt'
+      authentication: {
+        method: 'ServiceAccountToken'
+        serviceAccountTokenSettings: {
+          audience: 'aio-internal'
+        }
+      }
+      tls: {
+        mode: 'Enabled'
+        trustedCaCertificateConfigMapRef: 'azure-iot-operations-aio-ca-trust-bundle'
+      }
+    }
+    runtimeConfiguration: {
+      runtimeConfigurationType: 'ManagedConfiguration'
+      managedConfigurationSettings: {
+        managedConfigurationType: 'ImageConfiguration'
+        imageConfigurationSettings: {
+          imageName: 'azureiotoperations/akri-connectors/rest'
+          registrySettings: {
+            registrySettingsType: 'ContainerRegistry'
+            containerRegistrySettings: {
+              registry: 'mcr.microsoft.com'
+            }
+          }
+          tagDigestSettings: {
+            tagDigestType: 'Tag'
+            tag: httpConnectorVersion
+          }
+          imagePullPolicy: 'IfNotPresent'
+          replicas: 1
+        }
+      }
+    }
+  }
+}
+
 resource httpDevice 'Microsoft.DeviceRegistry/namespaces/devices@2026-04-01' = {
   parent: adrNamespace
   name: '${sampleName}-http'
@@ -92,6 +154,9 @@ resource httpDevice 'Microsoft.DeviceRegistry/namespaces/devices@2026-04-01' = {
       }
     }
   }
+  dependsOn: [
+    httpConnector
+  ]
 }
 
 resource httpAsset 'Microsoft.DeviceRegistry/namespaces/assets@2026-04-01' = {

@@ -5,6 +5,11 @@ Use a one-second SSE clock to trigger a native HTTP POST every ten seconds with
 endpoint. No customer data, external echo API, custom image build, or cloud
 management-action routing is required.
 
+The body fields are static Map configuration. No Key Vault body Secret, ADR body
+property, runtime body reader, or dynamic body synchronization is needed. Changing
+the selected fields is a graph-configuration update. Authentication/TLS secrets for
+real protected endpoints are a separate concern; the sample uses a local anonymous echo.
+
 ```mermaid
 flowchart LR
     clock[ConfigMap clock /events] -->|tick| sse[Native SSE connector]
@@ -23,7 +28,8 @@ flowchart LR
   There is no separate Python source upload or local graph-rendering command.
 * [main.bicep](main.bicep) creates the native HTTP/SSE devices and assets, POST action,
   dedicated dataflow profile, and Filter/Map graph in an existing AIO instance.
-  It does not apply Kubernetes YAML or install shared connector templates.
+  By default it also activates a sample HTTP/REST connector template. It does not
+  apply Kubernetes YAML, install SSE, or upgrade an existing shared connector.
 
 The relay only forwards MQTT and adds native invocation properties. The **native
 HTTP connector performs the POST**. Kubernetes and ARM are separate deployment
@@ -31,8 +37,9 @@ steps; this avoids deployment scripts and experimental Kubernetes Bicep extensio
 
 ## Prerequisites
 
-* A disposable AIO instance with native `Microsoft.Http` and `Microsoft.SSEHttp`
-  connector templates installed and healthy. The HTTP connector must support POST
+* A disposable AIO instance with the native `Microsoft.SSEHttp` connector template
+  installed and healthy. The sample can install the HTTP/REST template through
+  Bicep, or reuse an existing compatible template. The HTTP connector must support POST
   management actions: metadata `1.4.2` and `1.5.0-preview.3` expose this contract;
   `1.2.0` does not. Select a runtime/metadata pair supported by your AIO release.
 * The existing AIO instance, Device Registry namespace and custom location must
@@ -72,11 +79,15 @@ export CUSTOM_LOCATION='<existing-custom-location>'
 export AIO_LOCATION='<region-of-the-existing-aio-and-adr-resources>'
 export KUBE_CONTEXT='<context-of-the-same-physical-cluster>'
 export AIO_NAMESPACE='azure-iot-operations'
+export DEPLOY_HTTP_CONNECTOR=true
+export HTTP_CONNECTOR_VERSION='1.4.2'
 AZURE=(--subscription "${AIO_SUBSCRIPTION}" --instance "${AIO_INSTANCE}"
   --resource-group "${AIO_RESOURCE_GROUP}")
 PARAMETERS=(aioInstanceName="${AIO_INSTANCE}" adrNamespaceName="${ADR_NAMESPACE}"
   customLocationName="${CUSTOM_LOCATION}" location="${AIO_LOCATION}"
-  kubernetesNamespace="${AIO_NAMESPACE}")
+  kubernetesNamespace="${AIO_NAMESPACE}"
+  shouldDeployHttpConnector="${DEPLOY_HTTP_CONNECTOR}"
+  httpConnectorVersion="${HTTP_CONNECTOR_VERSION}")
 az account show --query '{subscription:id,tenant:tenantId}' -o json
 az iot ops show "${AZURE[@]}" --query '{id:id,location:location,customLocation:extendedLocation.name}' -o json
 kubectl --context "${KUBE_CONTEXT}" get nodes
@@ -86,6 +97,22 @@ Confirm the Azure custom location and Kubernetes context identify the same clust
 Every command below selects the target explicitly and does not change your login
 or active Kubernetes context. Stop if any `sse-http-post` sample name is already
 used by resources you did not create. This sample is not intended for customer clusters.
+
+List the installed connector templates before choosing whether to create one:
+
+```bash
+az iot ops connector template list "${AZURE[@]}" -o table
+```
+
+When a compatible `Microsoft.Http` version `1.0` connector already exists, set
+`DEPLOY_HTTP_CONNECTOR=false` before building the `PARAMETERS` array above. Do not
+create a second template for the same endpoint type/version or silently upgrade
+an existing one. The default `true` creates `sse-http-post-rest` with one replica,
+matching runtime/metadata tags and TLS/SAT broker authentication. Select a version
+supported by your installed AIO release; `1.4.2` is the metadata-verified default,
+not an automatic compatibility check. Keep these parameter values unchanged across
+staging, activation and disable deployments. Setting the switch false later does
+not remove a template previously created by an incremental ARM deployment.
 
 ## 2. Validate locally and review Azure changes
 
@@ -98,8 +125,9 @@ az deployment group what-if \
 ```
 
 The local build does not deploy. What-if reads Azure and requires authentication.
-Expect two devices, two assets, one dedicated profile and one graph. Shared AIO,
-connector templates, broker policies and existing dataflows must not change.
+Expect two devices, two assets, one dedicated profile, one graph and, when requested,
+the new `sse-http-post-rest` connector template. Existing AIO, connector templates,
+broker policies and unrelated dataflows must not change.
 
 ## 3. Apply the Kubernetes resources
 
@@ -131,6 +159,18 @@ Inspect the resources in the operations experience. The HTTP device/asset is
 is `Call` with `{"httpMethod":"POST"}` and target
 `http://sse-http-post.<namespace>.svc.cluster.local:8080/echo`.
 There is no polling HTTP dataset.
+
+When `DEPLOY_HTTP_CONNECTOR=true`, Bicep also creates the native connector template
+`sse-http-post-rest`; this is the HTTP/REST activation step, not just asset creation.
+The Akri operator manages its connector pods. Check the template and its allocated
+workload health before enabling the graph. The device declaration depends on template
+creation, but ARM completion alone does not establish runtime readiness.
+
+```bash
+az iot ops connector template list "${AZURE[@]}" -o table
+kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" get connectortemplate
+kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" get pods
+```
 
 The SSE device/asset is `sse-http-post-clock`, endpoint `/events`. Its dataset's
 data source is the SSE event type **`tick`**, not a URL path. The profile and graph
@@ -208,6 +248,17 @@ for resource_name in sse-http-post-clock sse-http-post-http; do
 done
 kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" delete -f resources.yaml
 ```
+
+If this deployment created `sse-http-post-rest`, remove it only after the sample
+devices are gone and you have confirmed no other device relies on it:
+
+```bash
+if [[ "${DEPLOY_HTTP_CONNECTOR}" == true ]]; then
+  az iot ops connector template delete "${AZURE[@]}" --name sse-http-post-rest
+fi
+```
+
+Never delete a pre-existing shared HTTP/REST or SSE connector template.
 
 Deleting the ARM deployment history alone does not delete its resources. If a
 previous deployment failed partway through, inspect the target and skip only
