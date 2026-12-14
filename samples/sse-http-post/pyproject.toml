@@ -1,0 +1,19 @@
+[project]
+name = "aio-sse-http-post-sample"
+version = "0.1.0"
+description = "SSE-triggered native HTTP POST management actions in Azure IoT Operations"
+requires-python = ">=3.12"
+dependencies = ["paho-mqtt==2.1.0"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pyyaml>=6,<7", "ruff>=0.11,<1"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
