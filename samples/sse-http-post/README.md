@@ -22,18 +22,27 @@ flowchart LR
 
 ## Files and deployment boundary
 
-* [resources.yaml](resources.yaml) is self-contained Kubernetes YAML. Its ConfigMap
-  contains `clock.py` and `relay.py`; the Deployments mount and execute that code.
-  The clock also serves `/echo` and `/healthz`. The relay includes a verification mode.
+* [time-sse.yaml](time-sse.yaml) groups the clock/echo ConfigMap, Service, and
+  Deployment. Its embedded `clock.py` serves `/events`, `/echo`, and `/healthz`.
+* [http-post-relay.yaml](http-post-relay.yaml) groups the relay ConfigMap,
+  ServiceAccount, and Deployment. Its embedded `relay.py` also includes the verifier.
+  Each Deployment mounts the ConfigMap in the same component file at `/app`.
   There is no separate Python source upload or local graph-rendering command.
-* [main.bicep](main.bicep) creates the native HTTP/SSE devices and assets, POST action,
-  dedicated dataflow profile, and Filter/Map graph in an existing AIO instance.
-  By default it also activates a sample HTTP/REST connector template. It does not
+* [bicep/http-post-connector.bicep](bicep/http-post-connector.bicep) groups optional HTTP/REST
+  connector activation, the native HTTP device and asset, and its POST management
+  action, target URL, and invocation topic.
+* [bicep/sse-http-post-graph.bicep](bicep/sse-http-post-graph.bicep) groups the dedicated profile
+  and graph, including the cadence Filter and static-body Map.
+* [bicep/main.bicep](bicep/main.bicep) is the deployment entry point. It creates the native SSE
+  device/asset and invokes the two Bicep components in dependency order. It does not
   apply Kubernetes YAML, install SSE, or upgrade an existing shared connector.
 
 The relay only forwards MQTT and adds native invocation properties. The **native
 HTTP connector performs the POST**. Kubernetes and ARM are separate deployment
 steps; this avoids deployment scripts and experimental Kubernetes Bicep extensions.
+The graph and HTTP connector components are ARM-managed Bicep, not Kubernetes YAML.
+Use the component links to inspect or document them; deploy through the main template
+so their parameters, custom location and ordering remain consistent.
 
 ## Prerequisites
 
@@ -118,29 +127,32 @@ not remove a template previously created by an incremental ARM deployment.
 
 ```bash
 mkdir -p .generated
-az bicep build --file main.bicep --outfile .generated/main.json
+az bicep build --file bicep/main.bicep --outfile .generated/main.json
 az deployment group what-if \
   --subscription "${AIO_SUBSCRIPTION}" --resource-group "${AIO_RESOURCE_GROUP}" \
-  --template-file main.bicep --parameters "${PARAMETERS[@]}" isEnabled=false
+  --template-file bicep/main.bicep --parameters "${PARAMETERS[@]}" isEnabled=false
 ```
 
 The local build does not deploy. What-if reads Azure and requires authentication.
 Expect two devices, two assets, one dedicated profile, one graph and, when requested,
 the new `sse-http-post-rest` connector template. Existing AIO, connector templates,
 broker policies and unrelated dataflows must not change.
+The two Bicep components also appear as nested ARM deployments; those deployment
+records are not extra workloads or connector instances.
 
 ## 3. Apply the Kubernetes resources
 
 ```bash
-kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" apply -f resources.yaml
+kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" apply -f time-sse.yaml
+kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" apply -f http-post-relay.yaml
 kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" \
   rollout status deployment/sse-http-post --timeout=180s
 kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" \
   rollout status deployment/sse-http-post-relay --timeout=300s
 ```
 
-This creates the ConfigMap with embedded code, ServiceAccount, HTTP/SSE Service
-and Deployment, and relay Deployment. No `kubectl create configmap --from-file`
+These commands create the component ConfigMaps with embedded code, ServiceAccount,
+HTTP/SSE Service and Deployment, and relay Deployment. No `kubectl create configmap --from-file`
 step, local Python installation, or custom container image is needed.
 Readiness of the relay proves its MQTT subscriptions, not an HTTP round trip.
 
@@ -151,10 +163,12 @@ First stage with the SSE asset and graph disabled:
 ```bash
 az deployment group create --name sse-http-post \
   --subscription "${AIO_SUBSCRIPTION}" --resource-group "${AIO_RESOURCE_GROUP}" \
-  --template-file main.bicep --parameters "${PARAMETERS[@]}" isEnabled=false
+  --template-file bicep/main.bicep --parameters "${PARAMETERS[@]}" isEnabled=false
 ```
 
-Inspect the resources in the operations experience. The HTTP device/asset is
+Inspect the resources defined in
+[bicep/http-post-connector.bicep](bicep/http-post-connector.bicep) in the operations experience.
+The HTTP device/asset is
 `sse-http-post-http`, endpoint `http`, group `requests`, action `post`. The action
 is `Call` with `{"httpMethod":"POST"}` and target
 `http://sse-http-post.<namespace>.svc.cluster.local:8080/echo`.
@@ -181,12 +195,14 @@ Enable the tick asset and graph when the native connectors are ready:
 ```bash
 az deployment group create --name sse-http-post \
   --subscription "${AIO_SUBSCRIPTION}" --resource-group "${AIO_RESOURCE_GROUP}" \
-  --template-file main.bicep --parameters "${PARAMETERS[@]}" isEnabled=true
+  --template-file bicep/main.bicep --parameters "${PARAMETERS[@]}" isEnabled=true
 ```
 
-The graph's Filter drops messages when `floor($1 / 1000) % 10 != 0` is true, so
+The graph in [bicep/sse-http-post-graph.bicep](bicep/sse-http-post-graph.bicep) drops messages
+when the Filter expression `floor($1 / 1000) % 10 != 0` is true, so
 only ten-second boundaries pass despite subsecond jitter. The native Map preserves
 `epoch_ms` and builds the 210-element `field_ids` array. Python does not render this graph.
+Edit the static body in this graph component, not in the relay or a body Secret.
 
 | Purpose | Topic |
 |---------|-------|
@@ -233,7 +249,7 @@ to finish or time out, and verify the target before deleting resources:
 ```bash
 az deployment group create --name sse-http-post \
   --subscription "${AIO_SUBSCRIPTION}" --resource-group "${AIO_RESOURCE_GROUP}" \
-  --template-file main.bicep --parameters "${PARAMETERS[@]}" isEnabled=false
+  --template-file bicep/main.bicep --parameters "${PARAMETERS[@]}" isEnabled=false
 ```
 
 Once no invocation is in flight, remove the graph before its profile, and assets
@@ -246,7 +262,8 @@ for resource_name in sse-http-post-clock sse-http-post-http; do
   az iot ops ns asset delete "${AZURE[@]}" --name "${resource_name}" --yes
   az iot ops ns device delete "${AZURE[@]}" --name "${resource_name}" --yes
 done
-kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" delete -f resources.yaml
+kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" delete -f http-post-relay.yaml
+kubectl --context "${KUBE_CONTEXT}" -n "${AIO_NAMESPACE}" delete -f time-sse.yaml
 ```
 
 If this deployment created `sse-http-post-rest`, remove it only after the sample
@@ -287,7 +304,8 @@ resources confirmed absent; stop on permission/network errors rather than ignori
 
 ## Optional local tests
 
-The tests load the actual Python blocks from [resources.yaml](resources.yaml),
+The tests load the actual Python blocks from [time-sse.yaml](time-sse.yaml) and
+[http-post-relay.yaml](http-post-relay.yaml),
 not copies in standalone runtime files. A local Python environment is only needed
 for these checks, not for deployment:
 

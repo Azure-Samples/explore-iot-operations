@@ -1,4 +1,4 @@
-"""Check the Python embedded in resources.yaml without deploying AIO."""
+"""Check the Python embedded in the component manifests without deploying AIO."""
 
 import hashlib
 import json
@@ -17,16 +17,17 @@ FIELD_IDS = [f"sample-field-{index:04d}" for index in range(210)]
 
 @pytest.fixture
 def embedded(monkeypatch):
-    resources = list(yaml.safe_load_all(Path(__file__).with_name("resources.yaml").read_text()))
-    config = next(resource for resource in resources if resource["kind"] == "ConfigMap")
     monkeypatch.setenv("SOURCE_TOPIC", "samples/sse-http-post/requests")
     monkeypatch.setenv("ACTION_TOPIC", "samples/sse-http-post/actions/post")
     monkeypatch.setenv("RESPONSE_TOPIC", "samples/sse-http-post/responses")
     modules = {}
-    for name, source in config["data"].items():
-        module = ModuleType(name.removesuffix(".py"))
-        exec(compile(source, name, "exec"), module.__dict__)
-        modules[name] = module
+    for manifest in ("time-sse.yaml", "http-post-relay.yaml"):
+        resources = yaml.safe_load_all(Path(__file__).with_name(manifest).read_text())
+        config = next(resource for resource in resources if resource["kind"] == "ConfigMap")
+        for name, source in config["data"].items():
+            module = ModuleType(name.removesuffix(".py"))
+            exec(compile(source, name, "exec"), module.__dict__)
+            modules[name] = module
     return modules
 
 
