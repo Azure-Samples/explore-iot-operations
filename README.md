@@ -11,6 +11,7 @@ This project provides the following:
 * MQTT Device Simulator
 * Edge modules: factory equipment simulator, MQTT historian
 * Samples for auth servers, WASM dataflow operators, custom RBAC, observability, and more
+* [SSE-triggered HTTP POST sample](./samples/sse-http-post/README.md) with native connectors, a dataflow graph, MQTT 5 request/reply, and an in-cluster echo verifier
 
 > [!IMPORTANT]
 > Codespaces are easy to setup quickly and tear down later, but they're not suitable for performance evaluation or scale testing. For those scenarios, use the [IoT Operations Quickstart](./quickstart/readme.md) or a validated environment from the official documentation.

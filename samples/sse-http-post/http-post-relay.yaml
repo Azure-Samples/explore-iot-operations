@@ -1,0 +1,284 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sse-http-post-relay
+data:
+  relay.py: |
+    import argparse
+    import hashlib
+    import json
+    import logging
+    import os
+    import time
+    import uuid
+    from pathlib import Path
+
+    import paho.mqtt.client as mqtt
+
+    SOURCE = os.environ["SOURCE_TOPIC"]
+    ACTION = os.environ["ACTION_TOPIC"]
+    RESPONSE = os.environ["RESPONSE_TOPIC"]
+    READY = Path("/tmp/sse-http-post-ready")
+
+    def invocation_properties(correlation):
+      properties = mqtt.Properties(mqtt.PacketTypes.PUBLISH)
+      properties.ResponseTopic = RESPONSE
+      properties.CorrelationData = correlation
+      properties.MessageExpiryInterval = 60
+      properties.ContentType = "application/json"
+      return properties
+
+    class RelayState:
+      def __init__(self):
+        self.pending = None
+        self.paused = False
+
+      def accept(self, monotonic):
+        if self.pending or self.paused:
+          return None
+        correlation = uuid.uuid4().bytes
+        self.pending = (correlation, monotonic + 65)
+        return correlation
+
+      def complete(self, correlation):
+        if self.pending and self.pending[0] == correlation:
+          self.pending = None
+          return True
+        return False
+
+      def expire(self, monotonic):
+        if not self.paused and self.pending and monotonic >= self.pending[1]:
+          self.paused = True
+          return True
+        return False
+
+    def validate_echo(payload, properties, original):
+      metadata = dict(getattr(properties, "UserProperty", []))
+      if metadata.get("__stat") != "200":
+        raise ValueError(f"Management action failed: status={metadata.get('__stat')}")
+      if metadata.get("__apErr", "false").lower() not in ("false", "0", ""):
+        raise ValueError("Management action reported an application error")
+      echoed = json.loads(payload)
+      if echoed.get("method") != "POST" or echoed.get("body") != json.loads(original):
+        raise ValueError("HTTP response does not echo the original POST body")
+      if echoed.get("sha256") != hashlib.sha256(original).hexdigest():
+        raise ValueError("HTTP request bytes changed after the graph output")
+      if echoed.get("content_type") != "application/json":
+        raise ValueError("HTTP Content-Type was not preserved")
+      return echoed
+
+    def run(verify, count, timeout):
+      if len({SOURCE, ACTION, RESPONSE}) != 3:
+        raise ValueError("Source, action and response topics must be distinct")
+      state = RelayState()
+      observed = {}
+      verified = set()
+      failures = []
+      connection = mqtt.Properties(mqtt.PacketTypes.CONNECT)
+      client = mqtt.Client(
+        mqtt.CallbackAPIVersion.VERSION2,
+        client_id=f"sse-http-post-{'verify' if verify else 'relay'}-{uuid.uuid4().hex[:8]}",
+        protocol=mqtt.MQTTv5,
+      )
+
+      def before_connect(mqtt_client, userdata):
+        connection.AuthenticationMethod = "K8S-SAT"
+        connection.AuthenticationData = Path(
+          "/var/run/secrets/tokens/broker-sat"
+        ).read_bytes().strip()
+
+      def connected(mqtt_client, userdata, flags, reason, properties):
+        if reason.is_failure:
+          failures.append(f"MQTT connection rejected: {reason}")
+          return
+        topics = [ACTION, RESPONSE] if verify else [SOURCE, RESPONSE]
+        result, _ = mqtt_client.subscribe([(topic, 1) for topic in topics])
+        if result != mqtt.MQTT_ERR_SUCCESS:
+          failures.append("MQTT subscribe failed")
+
+      def subscribed(mqtt_client, userdata, mid, reasons, properties):
+        if any(reason.is_failure for reason in reasons):
+          failures.append("MQTT subscription not authorized")
+        elif not verify and not state.paused:
+          READY.touch()
+
+      def disconnected(mqtt_client, userdata, flags, reason, properties):
+        if not verify:
+          READY.unlink(missing_ok=True)
+
+      def received(mqtt_client, userdata, message):
+        try:
+          correlation = bytes(getattr(message.properties, "CorrelationData", b""))
+          if not verify and message.topic == SOURCE:
+            if message.retain:
+              return
+            correlation = state.accept(time.monotonic())
+            if correlation:
+              result = mqtt_client.publish(
+                ACTION, message.payload, qos=1, retain=False,
+                properties=invocation_properties(correlation),
+              )
+              if result.rc != mqtt.MQTT_ERR_SUCCESS:
+                state.paused = True
+                READY.unlink(missing_ok=True)
+                logging.error("Publish failed; paused to avoid uncertain replay")
+              else:
+                logging.info("Forwarded bytes=%s correlation=%s",
+                       len(message.payload), correlation.hex())
+          elif not verify and message.topic == RESPONSE:
+            if state.complete(correlation):
+              logging.info("Action completed correlation=%s", correlation.hex())
+          elif verify and message.topic == ACTION:
+            if len(correlation) != 16:
+              raise ValueError("Invocation is missing native Correlation Data")
+            if getattr(message.properties, "ResponseTopic", None) != RESPONSE:
+              raise ValueError("Invocation is missing native Response Topic")
+            if getattr(message.properties, "MessageExpiryInterval", 0) <= 0:
+              raise ValueError("Invocation is missing native expiry")
+            body = json.loads(message.payload)
+            expected = [f"sample-field-{index:04d}" for index in range(210)]
+            if body.get("field_ids") != expected or (body["epoch_ms"] // 1000) % 10:
+              raise ValueError("Graph output has the wrong payload or cadence")
+            if len(observed) >= 100:
+              raise ValueError("Too many unmatched invocations")
+            observed[correlation] = message.payload
+          elif verify and message.topic == RESPONSE and correlation in observed:
+            validate_echo(message.payload, message.properties, observed[correlation])
+            verified.add(correlation)
+            logging.info("PASS replies=%s/%s fields=210 correlation=%s",
+                   len(verified), count, correlation.hex())
+        except (ValueError, KeyError, TypeError) as error:
+          failures.append(str(error))
+
+      client.on_pre_connect = before_connect
+      client.on_connect = connected
+      client.on_subscribe = subscribed
+      client.on_disconnect = disconnected
+      client.on_message = received
+      client.tls_set(ca_certs="/var/run/certs/ca.crt")
+      if not verify:
+        READY.unlink(missing_ok=True)
+      try:
+        client.connect("aio-broker", 18883, keepalive=60, properties=connection)
+        deadline = time.monotonic() + timeout
+        while not failures:
+          result = client.loop(timeout=1)
+          if result != mqtt.MQTT_ERR_SUCCESS:
+            failures.append(f"MQTT network failure: {mqtt.error_string(result)}")
+          if verify:
+            if len(verified) >= count:
+              return
+            if time.monotonic() >= deadline:
+              failures.append(f"Timed out: verified {len(verified)} of {count} replies")
+          elif state.expire(time.monotonic()):
+            READY.unlink(missing_ok=True)
+            logging.error("Reply timed out; paused. Inspect the target before restarting.")
+        raise RuntimeError("; ".join(failures))
+      finally:
+        client.disconnect()
+        if not verify:
+          READY.unlink(missing_ok=True)
+
+    if __name__ == "__main__":
+      logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+      parser = argparse.ArgumentParser()
+      parser.add_argument("--verify", action="store_true")
+      parser.add_argument("--count", type=int, default=3)
+      parser.add_argument("--timeout", type=int, default=300)
+      arguments = parser.parse_args()
+      if arguments.count <= 0 or arguments.timeout <= 0:
+        parser.error("count and timeout must be positive")
+      run(arguments.verify, arguments.count, arguments.timeout)
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sse-http-post
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sse-http-post-relay
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sse-http-post-relay
+  template:
+    metadata:
+      labels:
+        app: sse-http-post-relay
+    spec:
+      serviceAccountName: sse-http-post
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: relay
+          image: ghcr.io/astral-sh/uv:python3.12-alpine
+          workingDir: /work
+          command: ["uv", "run", "--no-project", "--with", "paho-mqtt==2.1.0", "python", "/app/relay.py"]
+          env:
+            - name: SOURCE_TOPIC
+              value: samples/sse-http-post/requests
+            - name: ACTION_TOPIC
+              value: samples/sse-http-post/actions/post
+            - name: RESPONSE_TOPIC
+              value: samples/sse-http-post/responses
+            - name: HOME
+              value: /work
+            - name: UV_CACHE_DIR
+              value: /work/cache
+          readinessProbe:
+            exec:
+              command: ["test", "-f", "/tmp/sse-http-post-ready"]
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+            - name: work
+              mountPath: /work
+            - name: temp
+              mountPath: /tmp
+            - name: token
+              mountPath: /var/run/secrets/tokens
+              readOnly: true
+            - name: trust
+              mountPath: /var/run/certs
+              readOnly: true
+      volumes:
+        - name: code
+          configMap:
+            name: sse-http-post-relay
+        - name: work
+          emptyDir: {}
+        - name: temp
+          emptyDir: {}
+        - name: token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: broker-sat
+                  audience: aio-internal
+                  expirationSeconds: 3600
+        - name: trust
+          configMap:
+            name: azure-iot-operations-aio-ca-trust-bundle
