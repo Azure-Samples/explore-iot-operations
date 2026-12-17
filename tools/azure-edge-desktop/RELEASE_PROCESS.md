@@ -22,12 +22,13 @@ Never publish single-architecture test installers (`*-test-only.exe`).
 
 Before creating a release:
 
-1. Confirm `tools/azure-edge-desktop/CHANGELOG.md` and `tools/azure-edge-desktop/docs/` are merged on `main` and accurately describe the version being published.
-2. Verify the universal Windows installer passed:
+1. Confirm `tools/azure-edge-desktop/CHANGELOG.md`, `tools/azure-edge-desktop/docs/`, and `tools/azure-edge-desktop/flux/access/cluster-role-binding.yaml` are merged on `main` and accurately describe the version being published.
+2. Confirm the AED binary's pinned Flux Arc-access source (`branch: main`, path `./tools/azure-edge-desktop/flux/access`, and exact 40-character commit SHA on `Azure-Samples/explore-iot-operations`) matches a committed revision on `main` containing `tools/azure-edge-desktop/flux/access/cluster-role-binding.yaml`.
+3. Verify the universal Windows installer passed:
    - Full automated test and security gates on the release source tree
    - Native Windows ARM64 smoke including **Help** › **User manual**, **Help** › **License (EULA)**, and clipboard copy
    - Interactive Windows installer qualification (fresh EULA Cancel/Accept, `--updated` EULA Cancel/Accept, `/S` and `--updated /S` exit-code `2` refusal, full installed file-hash parity including `resources\standalone-terms.txt`, visible launch, and clean `/S` uninstall)
-3. Record the exact SHA-256 and byte size of `Azure-Edge-Desktop-Setup-<version>.exe` and the approved SHA-256 of the bundled Standalone EULA.
+4. Record the exact SHA-256 and byte size of `Azure-Edge-Desktop-Setup-<version>.exe` and the approved SHA-256 of the bundled Standalone EULA.
 
 ## Option A: Publish using the GitHub Actions workflow (recommended)
 

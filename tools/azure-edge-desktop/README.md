@@ -67,6 +67,7 @@ See [Broker memory profiles and RAM](./docs/arc-and-aio.md#broker-memory-profile
 | [Azure prerequisites](./docs/azure-prerequisites.md) | Required Azure resource providers and least-privilege RBAC roles |
 | [Security model](./docs/security.md) | Credential isolation, approvals, Standalone EULA enforcement, redaction, and known limits |
 | [Troubleshooting](./docs/troubleshooting.md) | Common failure modes (`WebhookInsufficientMemory`, sign-in/MFA, Pi 5 boot, connectors) and diagnostics |
+| [Flux Arc-access manifest](./flux/README.md) | Public Kubernetes `ClusterRoleBinding` manifest used by **Set up access through Azure** (`flux/access/cluster-role-binding.yaml`) |
 | [Release process](./RELEASE_PROCESS.md) | Maintainer guide for publishing binary GitHub Releases (`azure-edge-desktop-v<version>`) |
 | [Changelog](./CHANGELOG.md) | Azure Edge Desktop release history |
 

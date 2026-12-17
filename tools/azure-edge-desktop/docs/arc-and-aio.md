@@ -82,3 +82,11 @@ Azure IoT Operations **does not allow changing the MQTT broker memory profile in
 Every setup step is designed to be **idempotent**:
 - If a transient Azure ARM throttling or network error interrupts a stage, rerun the same action — AED inspects existing Arc, Key Vault, Schema Registry, Namespace, and AIO resources and resumes without duplicating them.
 - If a previous run left a half-created AIO deployment on a Linux device, use **Admin** › **Reset to fresh** to return the device cleanly to a baseline state before re-deploying.
+
+## Arc access through Azure (Flux configuration)
+
+When connecting to an existing Arc-enabled cluster that does not use Azure RBAC (`aadProfile.enableAzureRBAC: false`) and returns HTTP `403` for your account without SSH access, AED offers **Set up access through Azure** (with explicit confirmation showing the cluster, account, role, repository, branch, and pinned commit SHA).
+
+- AED installs or reuses the cluster's `microsoft.flux` extension (`flux-system`) and creates a per-account Flux configuration `aed-arc-access-<object ID>` via ARM (`Microsoft.KubernetesConfiguration/fluxConfigurations`, API `2023-05-01`).
+- The configuration reconciles [`../flux/access/cluster-role-binding.yaml`](../flux/access/cluster-role-binding.yaml) from an immutable pinned commit SHA on `main` with `postBuild.substitute` for `AED_OBJECT_ID` and `AED_USER_PRINCIPAL_NAME` (`prune: true`).
+- To revoke the binding at any time, choose **Remove access through Azure** in AED or delete `aed-arc-access-<object ID>` in the Azure portal (see [Flux Arc-access manifest](../flux/README.md)).

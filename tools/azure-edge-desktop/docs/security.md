@@ -13,7 +13,7 @@
 
 - **Read-only checks first:** **Check device** and status inspections never mutate the edge device or Azure resources.
 - **User-approved mutations:** Installing K3s, changing Raspberry Pi 5 boot settings, onboarding Azure Arc, creating AIO instances, installing demos, enabling observability, and running **Reset to fresh** all require explicit user clicks and confirmation.
-- **ARM-first control plane:** Azure Arc and Azure IoT Operations lifecycle operations execute through Azure Resource Manager (`az connectedk8s`, `az iot ops`) rather than ad hoc cluster patches. Where a cluster-side helper action cannot be solved through ARM (such as deploying local demo simulators), AED discloses the action clearly before running it.
+- **ARM-first control plane:** Azure Arc and Azure IoT Operations lifecycle operations execute through Azure Resource Manager (`az connectedk8s`, `az iot ops`) rather than ad hoc cluster patches. For Arc-only clusters without Azure RBAC, **Set up access through Azure** creates a per-account Flux configuration (`aed-arc-access-<object ID>`) pinned to an exact commit SHA of [`../flux/access/cluster-role-binding.yaml`](../flux/access/cluster-role-binding.yaml) — no credentials in Git, no arbitrary manifests, and automatic pruning when removed. Where a cluster-side helper action cannot be solved through ARM (such as deploying local demo simulators), AED discloses the action clearly before running it.
 
 ## 3. Standalone EULA and Windows installer trust
 
