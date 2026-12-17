@@ -8,6 +8,7 @@ This project provides the following:
 
 * Pre-configured codespace with [K3s](https://k3s.io/) cluster via [K3d](https://k3d.io/)
 * [IoT Operations Quickstart](./quickstart/readme.md) — automated deployment on real edge hardware (Ubuntu/K3s) or a single Windows machine (AKS Edge Essentials)
+* [Azure Edge Desktop (AED)](./tools/azure-edge-desktop/README.md) — standalone Windows desktop app (distributed via GitHub Releases) for setting up Azure Arc and Azure IoT Operations on Linux devices, Windows PCs, or existing Arc-enabled clusters, with built-in demos, consoles, and observability
 * MQTT Device Simulator
 * Edge modules: factory equipment simulator, MQTT historian
 * Samples for auth servers, WASM dataflow operators, custom RBAC, observability, and more
@@ -60,13 +61,24 @@ Two paths are supported:
 
 See the [Advanced Guide](./quickstart/README_ADVANCED.md) for detailed technical reference, troubleshooting, and operations documentation.
 
+### Option C: Azure Edge Desktop (GUI desktop app for edge devices and clusters)
+
+Prefer a guided desktop experience without scripting? Download **[Azure Edge Desktop (AED)](./tools/azure-edge-desktop/README.md)** from [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`). It provides:
+
+- Guided setup for 64-bit Linux devices (Ubuntu, Debian, Raspberry Pi 5 over SSH or locally) and Windows x86-64 PCs (AKS Edge Essentials)
+- Direct connection to existing Azure Arc-enabled clusters through Azure Arc Cluster Connect
+- Built-in demos (OPC UA, MQTT, ONVIF/media cameras, ACSA, ONNX image recognition, Foundry Local) and optional Azure Monitor + Managed Grafana observability
+- Integrated **Terminal & Ops** (in-cluster terminal, `k9s`, MQTT Viewer, camera live view, file browser) and offline **Help** tab (user manual and standalone EULA)
+
+See the [Azure Edge Desktop README](./tools/azure-edge-desktop/README.md) for download, SHA-256 verification, hardware/RAM memory profile guidance, and full documentation.
+
 ## Repository Structure
 
 ```
 ├── quickstart/         Automated IoT Operations deployment on edge hardware
 ├── samples/            Code samples and tools
 ├── tutorials/          Step-by-step walkthroughs
-├── tools/              Utility tools (schema generator, etc.)
+├── tools/              Utility tools (Azure Edge Desktop docs & release workflow, schema generator, etc.)
 └── docker/             Container build assets
 ```
 

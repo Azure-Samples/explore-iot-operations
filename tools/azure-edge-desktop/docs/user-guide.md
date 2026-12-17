@@ -1,0 +1,94 @@
+# Azure Edge Desktop — User guide
+
+**Azure Edge Desktop (AED)** is a standalone desktop application that turns a Linux edge device or a Windows x86-64 PC into a ready-to-use Azure Arc and Azure IoT Operations (AIO) environment, or connects directly to an existing Azure Arc-enabled cluster. Everything runs under your own Azure sign-in with explicit approvals, built-in demos, optional observability, an operations console, and an offline **Help** tab.
+
+## 1. Install, verify, and launch
+
+1. Download `Azure-Edge-Desktop-Setup-<version>.exe` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag `azure-edge-desktop-v<version>`).
+2. Verify the SHA-256 digest before running the installer:
+
+   ```powershell
+   Get-FileHash .\Azure-Edge-Desktop-Setup-<version>.exe -Algorithm SHA256
+   Get-Content .\SHA256SUMS.txt
+   ```
+
+3. Run `Azure-Edge-Desktop-Setup-<version>.exe` interactively:
+   - Installs per-user under `%LOCALAPPDATA%\Programs\aio-edge-desktop\` with no administrator privileges required.
+   - Detects Windows ARM64 vs x64 automatically (32-bit Windows is refused).
+   - Displays the **Azure Edge Desktop Standalone EULA** on both fresh installs and updates (`--updated`). Silent installer invocations (`/S`) exit with code `2` without installing.
+4. Launch **Azure Edge Desktop** from the Start menu or desktop shortcut.
+
+## 2. Workspace navigation
+
+The left sidebar always shows **Connect** and **Help**, and unlocks target views as you connect:
+
+| Sidebar tab | Availability | Purpose |
+| --- | --- | --- |
+| **Overview** | When connected | Target summary, cluster/Arc/AIO status, next recommended action, and quick links to Azure Portal, Operations Experience, and Grafana |
+| **Connect** | Always | Start screen for **Existing cluster**, **New cluster · Linux**, and **New cluster · Windows**, plus saved environments |
+| **Install** | New cluster (before AIO is ready) | Guided setup flow (**Set up everything** on Linux, or AKS Edge Essentials + Arc + AIO on Windows) |
+| **Azure Arc** | Connected target | Azure sign-in, Arc enrollment, Arc access, Operations Experience access, and AIO instance status |
+| **Demos** | When AIO is ready | One-click demo catalog (OPC UA, MQTT, ONVIF/media cameras, ACSA, ONNX image recognition, Foundry Local) |
+| **Observability** | When AIO is ready | Optional Azure Monitor Managed Prometheus + Azure Managed Grafana deployment and dashboard links |
+| **Terminal & Ops** | When connected | In-cluster **Terminal**, **`k9s`**, **MQTT Viewer**, **Camera live view**, **Show an image from a topic**, **Use my own tools**, and **Files** |
+| **Admin** | When connected | **Device & K3s**, **Arc + AIO** (including Linux **Broker profile** selector), **Diagnostics**, **Reset to fresh**, and **Remove this environment** |
+| **Help** | Always (even offline / before connecting) | Searchable offline **User manual** and **License (EULA)** viewer with SHA-256 verification and **Copy EULA** |
+
+## 3. Three ways to connect
+
+### A. Connect to an existing Arc-enabled cluster
+
+1. Open **Connect** › **Existing cluster** and click **Sign in to Azure** (device code flow in your browser; private window optional).
+2. Choose your **Subscription**, **Resource group**, and **Arc-enabled cluster**.
+3. AED checks cluster readiness via Azure Arc Cluster Connect without needing SSH:
+   - If AIO is already installed, **Overview**, **Demos**, **Observability**, and **Terminal & Ops** unlock immediately.
+   - If AIO is not installed yet on a single-node cluster, click **Install AIO** (deploys AIO with the `Tiny` broker memory profile, prepares Key Vault / Schema Registry / Namespace, and grants your account Operations Experience access).
+
+### B. Set up a new Linux edge device
+
+1. Open **Connect** › **New cluster** › **Linux**.
+2. Choose **SSH** (enter host/IP, port, username, and SSH key or password) or **This computer** when running on Linux.
+3. Verify the SSH host key fingerprint on first connection (AED stores trusted fingerprints locally under `%APPDATA%\AIO Edge Desktop`).
+4. Run **Check device** to inspect OS, architecture, CPUs, total/available RAM, free disk space, and K3s/Arc/AIO status.
+   - On supported Ubuntu 24.04 with ≥ 16 GB RAM, setup proceeds immediately.
+   - On an evaluation Linux profile (Ubuntu 22.04/26.04/26.10, Debian 12/13, Raspberry Pi OS 12/13, or 8–15 GB RAM), review and check the explicit **Evaluation acknowledgment** box first.
+   - On Raspberry Pi 5, if cgroups or 4096-byte page size are not enabled yet, click **Fix boot settings & reboot** (see [Device preparation](./device-preparation.md#raspberry-pi-5-boot-repair)).
+5. Choose how to install:
+   - **One-click default (`Tiny` broker):** Click **Set up everything** to run K3s preparation, Azure sign-in, Arc enrollment, Arc access, Operations Experience access, AIO (`Tiny` profile), and the terminal toolbox end to end.
+   - **Custom broker memory profile on > 8 GB RAM:** Run **Prepare cluster** first, then open **Admin** › **Arc + AIO**, pick **`Low`** (≥ 10 GB), **`Medium`** (≥ 12 GB), or **`High`** (≥ 16 GB) under **Broker profile**, and click **Enable Arc + AIO** (see [Broker memory profiles and RAM](./arc-and-aio.md#broker-memory-profiles-and-ram)).
+
+### C. Set up a new Windows x86-64 PC (AKS Edge Essentials)
+
+1. Open **Connect** › **New cluster** › **Windows** and select **This PC** or **Over SSH**.
+2. Run **Check device** to verify Windows x86-64, Hyper-V readiness, disk space, and memory.
+3. Follow the guided sequence: **Prepare cluster** (installs AKS Edge Essentials with a `10,240 MiB` Linux VM), **Sign in to Azure**, and **Enable Arc + AIO** (uses the `Tiny` broker memory profile).
+
+## 4. Demos and optional observability
+
+Once AIO is ready:
+
+- Open **Demos** to install or remove individual workloads:
+  - **OPC UA simulator & asset flows**
+  - **MQTT factory telemetry simulator**
+  - **ONVIF / media camera streams** (paired with **Camera live view**)
+  - **Azure Container Storage enabled by Azure Arc (ACSA)**
+  - **ONNX WebAssembly image recognition** — models are tailored to your deployed MQTT broker memory profile (`Tiny`/`Low`: `SqueezeNet 1.1` / `MobileNet v2 INT8`; `Medium`/`High`: adds `EfficientNet-Lite4 INT8` and `MobileNet v2 FP32`)
+  - **Foundry Local** edge inference (where hardware meets requirements)
+- Open **Observability** to optionally connect Azure Monitor Managed Prometheus and Azure Managed Grafana (`~1,540 MiB` overhead on the cluster) and jump directly to live dashboards.
+
+## 5. Help tab — offline User manual and License (EULA)
+
+Click **Help** in the sidebar at any time (even before connecting to a device or signing in to Azure):
+
+- **User manual:** Offline, searchable reference covering ways to connect, Linux/Windows device preparation, **RAM & MQTT broker memory profiles** (`Tiny` vs > 8 GB `Low`/`Medium`/`High` with exact CLI flags and floors), Azure Arc & AIO setup, demos, observability, Terminal & Ops, and diagnostics. Use the search box to filter sections live.
+- **License (EULA):** Displays the full **Azure Edge Desktop Standalone EULA** bundled at `resources\standalone-terms.txt`, along with:
+  - Verified **SHA-256** fingerprint computed directly from the bundled file
+  - **Copy EULA** button to copy the exact agreement text to your clipboard
+  - Expandable **Open-source license (MIT)** notice (`SOURCE-LICENSE.txt`)
+
+## 6. Diagnostics, reset, and cleanup
+
+- **Generate app logs** (**Admin** › **Diagnostics**): Writes a redacted `.log` file you can attach to support requests. Secrets, passwords, private keys, tokens, and connection strings are automatically stripped.
+- **Generate AIO support bundle** (**Admin** › **Diagnostics**): Collects cluster-side `az iot ops support create-bundle` diagnostics into a downloadable archive.
+- **Reset to fresh** (**Admin**): Removes AIO, Arc, and K3s from a managed Linux device so you can start cleanly (requires explicit confirmation).
+- **Remove this environment** (**Admin**): Removes the saved entry from AED without modifying remote Azure or cluster resources unless you explicitly choose teardown.
