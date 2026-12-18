@@ -1,5 +1,5 @@
-use serde::Deserialize;
 use azure_iot_operations_wasm_graph::macros::map_operator;
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "PascalCase")]

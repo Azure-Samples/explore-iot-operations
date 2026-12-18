@@ -1,10 +1,12 @@
 use std::sync::Mutex;
 
-use chrono::{DateTime, SecondsFormat};
-use serde::Serialize;
-use azure_iot_operations_wasm_graph::command_invoker::{self, CommandRequest, FormatIndicator, SerializedPayload};
+use azure_iot_operations_wasm_graph::command_invoker::{
+    self, CommandRequest, FormatIndicator, SerializedPayload,
+};
 use azure_iot_operations_wasm_graph::logger::{self, Level};
 use azure_iot_operations_wasm_graph::macros::map_operator;
+use chrono::{DateTime, SecondsFormat};
+use serde::Serialize;
 
 #[derive(Clone)]
 struct Settings {

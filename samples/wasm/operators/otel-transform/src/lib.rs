@@ -7,9 +7,9 @@
 mod otel_transform {
     use std::sync::OnceLock;
 
-    use serde_json::Value;
     use azure_iot_operations_wasm_graph::logger::{self, Level};
     use azure_iot_operations_wasm_graph::macros::map_operator;
+    use serde_json::Value;
 
     static METRIC_NAME: OnceLock<String> = OnceLock::new();
     static METRIC_NAME_PATH: OnceLock<String> = OnceLock::new();

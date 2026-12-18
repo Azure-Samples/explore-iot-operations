@@ -7,7 +7,9 @@
 use azure_iot_operations_wasm_graph::logger::{self, Level};
 use azure_iot_operations_wasm_graph::macros::map_operator;
 use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
-use azure_iot_operations_wasm_graph::state_store::{self, HybridLogicalClock as StateStoreHybridLogicalClock};
+use azure_iot_operations_wasm_graph::state_store::{
+    self, HybridLogicalClock as StateStoreHybridLogicalClock,
+};
 use azure_iot_operations_wasm_graph::state_store::{SetConditions, SetOptions};
 
 #[map_operator]

@@ -1,8 +1,8 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-use serde_json::{Map, Value};
 use azure_iot_operations_wasm_graph::macros::map_operator;
+use serde_json::{Map, Value};
 
 /// The map operator is the "main" function for this component.
 ///

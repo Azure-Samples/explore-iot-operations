@@ -1,10 +1,10 @@
 mod filter_operator {
 #![allow(clippy::missing_safety_doc)]
 
-    use jsonschema::JSONSchema;
-    use serde_json::Value;
     use azure_iot_operations_wasm_graph::logger::{self, Level};
     use azure_iot_operations_wasm_graph::macros::filter_operator;
+    use jsonschema::JSONSchema;
+    use serde_json::Value;
 
     use once_cell::sync::Lazy;
     use std::sync::Mutex;
