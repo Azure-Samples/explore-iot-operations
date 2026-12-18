@@ -5,8 +5,8 @@
 #![allow(clippy::missing_safety_doc)]
 
 use serde::{Deserialize, Serialize};
-use wasm_graph_sdk::logger::{self, Level};
-use wasm_graph_sdk::macros::map_operator;
+use azure_iot_operations_wasm_graph::logger::{self, Level};
+use azure_iot_operations_wasm_graph::macros::map_operator;
 
 /// Minimal view of the input: we only deserialize what we need.
 #[derive(Debug, Deserialize)]

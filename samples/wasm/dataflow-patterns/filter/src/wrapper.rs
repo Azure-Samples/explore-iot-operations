@@ -4,7 +4,7 @@
 // The SDK generates unsafe ABI traits without Safety documentation.
 #![allow(clippy::missing_safety_doc)]
 
-#[wasm_graph_sdk::macros::filter_operator]
+#[azure_iot_operations_wasm_graph::macros::filter_operator]
 fn filter(input: DataModel) -> Result<bool, Error> {
     let DataModel::Message(message) = input else {
         return Err(Error {

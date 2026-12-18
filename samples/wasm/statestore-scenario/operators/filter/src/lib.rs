@@ -3,8 +3,8 @@ mod filter_operator {
 
     use jsonschema::JSONSchema;
     use serde_json::Value;
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::filter_operator;
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::filter_operator;
 
     use once_cell::sync::Lazy;
     use std::sync::Mutex;

@@ -115,7 +115,7 @@ docker run --rm -v "$(pwd):/workspace" ghcr.io/azure-samples/explore-iot-operati
 
 ### Media connector and inference connector processing
 
-These operators implement the capture, pre-processing, and post-processing transforms of a pipeline that runs inference on camera images that the media connector captures when an event happens. They use `wasm_graph_sdk` 1.7.4 and Rust 1.90, which each operator's `rust-toolchain.toml` selects.
+These operators implement the capture, pre-processing, and post-processing transforms of a pipeline that runs inference on camera images that the media connector captures when an event happens. Each operator's `rust-toolchain.toml` selects Rust 1.90. `media-capture` and `select-snapshot` use the stable `azure_iot_operations_wasm_graph` crate from crates.io. `yolov8-detections` uses the preview crate and requires a host with File Store support.
 
 #### media-capture - Media connector ExtractClip call
 - Path: `media-capture/`

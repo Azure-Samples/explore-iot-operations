@@ -4,7 +4,7 @@
 mod map_opc {
     use serde_json::{json, Map, Value};
     use std::{collections::HashMap, sync::OnceLock};
-    use wasm_graph_sdk::macros::map_operator;
+    use azure_iot_operations_wasm_graph::macros::map_operator;
 
     static SCHEMA: OnceLock<String> = OnceLock::new();
     static HEADERS_MAP: OnceLock<HashMap<String, String>> = OnceLock::new();
