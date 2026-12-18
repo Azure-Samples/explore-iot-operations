@@ -2,6 +2,13 @@
 
 All notable changes to **Azure Edge Desktop (AED)** binary releases published in `Azure-Samples/explore-iot-operations` are recorded here, newest first.
 
+## [1.1.1417] - 2026-12-18
+
+Fixes three Windows AKS Edge Essentials onboarding issues reported from field testing on a 16 GB Windows IoT Enterprise PC:
+
+- **Windows Install form live defaults & clear validation:** Connecting a Windows PC now pre-fills live editable Azure Arc defaults (`rg-aio-edge`, `aksee-edge`) once per target so signing in to Azure and accepting the AKS Edge Essentials license terms enables **Install** immediately without retyping. Cleared fields stay empty across sign-in and tab switches; untouched tenant/subscription IDs stay synced across sign-in and subscription switches while explicit mismatches block **Install** with a clear message; **Install** and **Remove** hold while Azure Arc access is busy or held; value-like placeholders are replaced with explicit `Required — ...` / `Sign in or enter ...` hints with blur-triggered validation, field-specific error messages, and clean grid alignment.
+- **Windows AKS Edge Essentials 10 GiB available-memory floor:** The Windows host preflight now requires at least **10 GiB (`10,240 MiB`) of available memory** to match the `10,240 MiB` Linux VM (down from 16 GiB free, which blocked 16 GB Windows PCs), while keeping 4 logical processors, 52 GB free disk, and the 10 GB decimal allocatable cluster memory floor unchanged.
+
 ## [1.1.1416] - 2026-12-17
 
 Initial landing of **Azure Edge Desktop** documentation and binary release workflow in `Azure-Samples/explore-iot-operations`.

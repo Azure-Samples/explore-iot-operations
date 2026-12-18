@@ -60,8 +60,9 @@ The left sidebar always shows **Connect** and **Help**, and unlocks target views
 ### C. Set up a new Windows x86-64 PC (AKS Edge Essentials)
 
 1. Open **Connect** › **New cluster** › **Windows** and select **This PC** or **Over SSH**.
-2. Run **Check device** to verify Windows x86-64, Hyper-V readiness, disk space, and memory.
-3. Follow the guided sequence: **Prepare cluster** (installs AKS Edge Essentials with a `10,240 MiB` Linux VM), **Sign in to Azure**, and **Enable Arc + AIO** (uses the `Tiny` broker memory profile).
+2. On the **Install** tab, sign in to Azure (AED pre-fills your **Tenant ID**, **Subscription ID**, and live editable defaults **`rg-aio-edge`** / **`aksee-edge`** plus suggested region, which you can accept directly or edit), accept the **AKS Edge Essentials license terms**, and click **Install**.
+3. AED checks Windows edition, x86-64, administrator rights, Hyper-V, **≥ 10 GiB (`10,240 MiB`) available memory**, ≥ 4 logical processors, ≥ 52 GB free disk, and conflicting Kubernetes installs, then installs AKS Edge Essentials with its `10,240 MiB` Linux VM and connects the cluster to Azure Arc.
+4. Open **Azure Arc** to **Connect through Arc** and **Install Azure IoT Operations** (uses the `Tiny` broker memory profile).
 
 ## 4. Demos and optional observability
 

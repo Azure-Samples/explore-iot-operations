@@ -48,8 +48,9 @@ When you approve **Prepare cluster** (or **Set up everything**), AED runs an ide
 
 For a Windows target (**Connect** › **New cluster** › **Windows**):
 
-- **Architecture:** Windows 10/11 x86-64 (Windows ARM64 hosts are not supported as AKS Edge Essentials targets; you can still run AED on Windows ARM64 to manage remote Linux devices, remote Windows x86-64 PCs over SSH, or existing Arc clusters).
+- **Architecture:** Windows 10/11 Pro, Enterprise, or IoT Enterprise, or Windows Server 2019/2022 on x86-64 (Windows ARM64 hosts are not supported as AKS Edge Essentials targets; you can still run AED on Windows ARM64 to manage remote Linux devices, remote Windows x86-64 PCs over SSH, or existing Arc clusters).
 - **Virtualization:** Hyper-V enabled with hardware virtualization support.
+- **Host capacity:** At least **10 GiB (`10,240 MiB`) of available memory** for the `10,240 MiB` Linux VM (Microsoft's quickstart prerequisites list 16 GB available; AED checks for 10 GiB available so 16 GB Windows PCs can install), **4 logical processors**, and **52 GB free** on the system drive.
 - **VM profile:** AED deploys the AKS Edge Essentials K3s quickstart profile with a **`10,240 MiB` (`10 GiB`)** Linux VM.
 - **Broker profile:** Windows AKS Edge Essentials uses the fixed **`Tiny`** MQTT broker memory profile so the `10 GiB` VM retains enough headroom for AIO system pods, demos, and optional observability.
 - **Local vs SSH:** On **This PC**, AED runs with explicit elevation prompts where AKS Edge Essentials requires administrator rights. Over **SSH**, AED connects to OpenSSH on the remote Windows x86-64 host using the credentials you provide.
