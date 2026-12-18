@@ -2,6 +2,14 @@
 
 All notable changes to **Azure Edge Desktop (AED)** binary releases published in `Azure-Samples/explore-iot-operations` are recorded here, newest first.
 
+## [1.1.1418] - 2026-12-18
+
+Addresses the remote Windows SSH install hang reported during 1.1.1417 field testing on Windows 10 IoT Enterprise LTSC Build 19044, adds K3s readiness progress updates, hardens non-interactive Linux node commands, and improves Windows Install progress feedback:
+
+- **Remote Windows SSH exact-length stdin staging & chunked writes:** The Windows SSH bootstrapper now reads the exact expected payload length (`ReadBlock`) instead of waiting for stdin EOF (while preserving SHA-256 verification, admin-only `%ProgramData%\AioEdge` ACLs, and junction refusal), flushes a verification progress line before starting the stage, and isolates the child host script with `-InputFormat None`. SSH PowerShell stdin now streams in 16 KiB backpressure-aware chunks (`drain`), requires completed writable input before accepting exit 0, cleans up timers/listeners on synchronous `exec` errors, and tolerates six missed keepalives.
+- **Windows host script readiness progress, flushing & fail-closed node checks:** `windows-host.ps1` flushes stdout on step markers and heartbeats, emits a K3s readiness progress line on every third completed unsuccessful poll while polling continues, starts `aksee-deploy` immediately after elevation verification, suppresses interactive module confirmation prompts, uses `sudo -n` with explicit privileged-read and `grep` exit-code checks (`0` present, `1` absent, `>=2` read-error) on Linux node firewall and K3s issuer reads, verifies copied/edited K3s configuration before restarting K3s, and bounds storage `kubectl` calls with `--request-timeout=30s`.
+- **Windows Install progress UX & transport error visibility:** The **Install** tab hides the stale license hint while an install is actively running and displays an accessible status spinner between steps when **Show details** is closed, while preserving safe SSH transport timeout errors instead of masking them.
+
 ## [1.1.1417] - 2026-12-18
 
 Fixes three Windows AKS Edge Essentials onboarding issues reported from field testing on a 16 GB Windows IoT Enterprise PC:

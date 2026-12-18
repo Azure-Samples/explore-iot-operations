@@ -52,13 +52,21 @@ This guide covers the most common issues encountered when preparing edge devices
 **Fix:**
 - Ensure the AIO release train is set to **Latest** (`2610`) and redeploy the camera demo from **Demos** so AED uses connector template versions `>= 1.6.5`.
 
-## 7. Installer exits immediately with exit code `2`
+## 7. Remote Windows SSH install appears stalled during AKS Edge Essentials deployment
+
+**Symptom:** An earlier AED build (`1.1.1417` or earlier) installed AKS Edge Essentials over SSH to a Windows x86-64 host and then stopped emitting output between stages.
+
+**Fix:**
+- Upgrade to **AED `1.1.1418` or later**, which stages the Windows host script over SSH using exact-length reads instead of waiting for stdin EOF, streams stdin in backpressure-aware chunks, flushes step markers immediately, and emits periodic K3s readiness progress updates during deployment.
+- Open **Show details** on the **Install** tab to inspect live step output (`Host script verified; starting stage ...` and K3s API polling attempts), and verify the SSH account is a member of the remote Windows PC's **Administrators** group.
+
+## 8. Installer exits immediately with exit code `2`
 
 **Symptom:** Running `Azure-Edge-Desktop-Setup-<version>.exe /S` (or `--updated /S`) exits with code `2` without installing.
 
 **Cause:** By design, the Windows installer requires interactive acceptance of the **Azure Edge Desktop Standalone EULA** on every fresh install and update and refuses silent `/S` installation. Run the installer interactively without `/S`.
 
-## 8. Collecting diagnostics for bug reports
+## 9. Collecting diagnostics for bug reports
 
 1. Open **Admin** › **Diagnostics** › **Generate app logs** to save a redacted `.log` file from AED.
 2. For cluster-side AIO errors, run **Admin** › **Diagnostics** › **Generate AIO support bundle** to collect `az iot ops support create-bundle` output.
