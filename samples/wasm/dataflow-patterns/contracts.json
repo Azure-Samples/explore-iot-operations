@@ -1,12 +1,12 @@
 {
   "version":"1.0.0",
-  "sdk":{"registry":"aio-wg","package":"wasm_graph_sdk","version":"=1.1.3","componentTarget":"wasm32-wasip2","witApiVersion":"1.1.0"},
+  "sdk":{"registry":"crates.io","package":"azure_iot_operations_wasm_graph","version":"=1.6.7","componentTarget":"wasm32-wasip2","witApiVersion":"1.6.2"},
   "artifacts":{
     "registry":"ghcr.io",
     "repository":"azure-samples/explore-iot-operations/dataflow-patterns",
     "names":["module-dataflow-patterns","module-dataflow-pattern-filter","graph-align-by-time","graph-correlate-by-id","graph-versioned-predictor","graph-report-by-exception","graph-stable-alarm","graph-offline-detection","graph-running-total","graph-smooth-readings"],
     "tag":"1.0.0",
-    "componentExports":{"module-dataflow-patterns":["wasm-graph:processor/map@1.1.0"],"module-dataflow-pattern-filter":["wasm-graph:processor/filter@1.1.0"]},
+    "componentExports":{"module-dataflow-patterns":["wasm-graph:processor/map@1.6.2"],"module-dataflow-pattern-filter":["wasm-graph:processor/filter@1.6.2"]},
     "qualification":"Module compiled and validated locally; publication and real AIO registry resolution/deployment must be verified separately."
   },
   "commands":{
@@ -105,12 +105,12 @@
   },
   "diagnostics":{
     "channel":"Core/CLI returns kind=diagnostic records. SDK wrapper counts/logs them and replaces diagnostic-only results with pending. In mixed batches it removes diagnostics after logging, so operational records never become training samples.",
-    "graphFilter":"A dedicated filter-only SDK component exports filter@1.1.0; the stateful component exports only map@1.1.0. This avoids AIO 1.6 selecting Map initialization for a filter node when a component exports both interfaces. The filter initializes without settings: true passes data and alignment batches; false drops pending, modelApplied and diagnostic records. Non-Message inputs, malformed JSON, non-object payloads and non-string kind fields are SDK errors. No filter rules or external MCR module are required.",
+    "graphFilter":"A dedicated filter-only SDK component exports filter@1.6.2; the stateful component exports only map@1.6.2. This avoids AIO 1.6 selecting Map initialization for a filter node when a component exports both interfaces. The filter initializes without settings: true passes data and alignment batches; false drops pending, modelApplied and diagnostic records. Non-Message inputs, malformed JSON, non-object payloads and non-string kind fields are SDK errors. No filter rules or external MCR module are required.",
     "counters":["requests","configurationErrors","errors","batches","diagnostics","pending","modelApplied","recordsEmitted","duplicate","conflict","tooLate","noContext","capacity","expired","noActiveModel","duplicateUpdate","conflictingUpdate","staleUpdate","versionConflict","staleReading","uninitializedAsset","epochConflict","duplicateReset","conflictReset"],
     "metrics":"Counters are incremented through the public SDK metrics API. Metric-export failures are not fatal to data processing. Diagnostic warning logs contain event identity and reason; schema errors produce error logs and SDK errors. Avoid sensitive IDs/payloads on sample topics."
   },
   "restartAndScale":{
-    "durability":"All buffers, completed dedup, active models and update IDs are VOLATILE. SDK 1.1.3 exposes state-store get/set, but this example does not persist or atomically checkpoint state. No exactly-once or restart dedup guarantee.",
+    "durability":"All buffers, completed dedup, active models and update IDs are VOLATILE. The graph crate exposes state-store get/set, but this example does not persist or atomically checkpoint state. No exactly-once or restart dedup guarantee.",
     "recovery":"Before allowing readings after every restart, an external durable supervisor must provide the latest approved initialModels configuration (not stale demo v7), or gate readings while replaying an approved sequential model log from a known bootstrap. Replay active versions only in order. Persist model approval and update IDs outside WASM; MQTT delivery alone is not a durable activation transaction.",
     "correlatorRecovery":"Pending and completed keys are lost on restart. If rebuilding from durable prediction/measurement logs, deduplicate downstream in an external durable sink using assetId+pieceId+runId; do not claim once-only output.",
     "scale":"One runtime instance only; do not load-balance an asset across instances. This sample does not implement partition ownership, cross-instance locking, fitting, approval, or actuation.",

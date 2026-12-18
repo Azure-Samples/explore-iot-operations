@@ -7,9 +7,9 @@
 mod map_temperature {
     use crate::{Measurement, MeasurementTemperatureUnit};
 
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::map_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::map_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
 
     fn fahrenheit_to_celsius_init(configuration: ModuleConfiguration) -> bool {
         logger::log(
@@ -221,9 +221,9 @@ mod map_temperature {
 mod branch_temperature {
     use crate::Measurement;
 
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::branch_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::branch_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
 
     fn check_temperature_init(configuration: ModuleConfiguration) -> bool {
         logger::log(
@@ -287,9 +287,9 @@ mod filter_temperature {
 
     use crate::{Measurement, MeasurementTemperature, MeasurementTemperatureUnit};
 
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::filter_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::filter_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
 
     const DEFAULT_LOWER_BOUND: f64 = -40.0; // reasonable minimum for sensor data
     const DEFAULT_UPPER_BOUND: f64 = 3422.0; // melting point of tungsten
@@ -422,9 +422,9 @@ mod filter_temperature {
 mod accumulate_temperature {
     use crate::{Measurement, MeasurementTemperatureUnit};
 
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::accumulate_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::accumulate_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
 
     fn accumulate_temperature_values_init(configuration: ModuleConfiguration) -> bool {
         logger::log(

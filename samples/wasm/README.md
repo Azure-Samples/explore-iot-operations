@@ -10,7 +10,7 @@ This workspace is structured for the Azure IoT Operations VS Code extension so t
 - `data/`, `data-and-images/`, `images/` – sample inputs; extension runs write output to `data-and-images/output`
 - `schema-registry-scenario/`, `statestore-scenario/` – scenario source code YAMLs for schema registry and state store usage
 - `tests/` – automated test cases for the CLI test runner and VS Code Test Explorer (auto-discovered when `wasm/` is opened as a workspace)
-- `Dockerfile`, `Makefile`, `.cargo/` – Rust builder assets co-located here (see **Rust builds**)
+- `Dockerfile`, `Makefile` – Rust builder assets co-located here (see **Rust builds**)
 - [`../wasm-python`](../wasm-python/README.md) – Python operator workspace; see its README for language-specific guidance
 
 ## Quick start with the VS Code extension
@@ -24,21 +24,23 @@ This workspace is structured for the Azure IoT Operations VS Code extension so t
 
 ## Rust builds (Docker builder)
 
-Run these from `samples/wasm`:
+Run these from an operator directory, such as `samples/wasm/operators/temperature`:
 
 ```bash
 # Release build for a specific operator
-docker run --rm -v "$(pwd):/workspace" ghcr.io/azure-samples/explore-iot-operations/rust-wasm-builder --app-name my-operator
+docker run --rm -v "$(pwd):/workspace" ghcr.io/azure-samples/explore-iot-operations/rust-wasm-builder --app-name temperature
 
 # Debug build with symbols
-docker run --rm -v "$(pwd):/workspace" ghcr.io/azure-samples/explore-iot-operations/rust-wasm-builder --app-name my-operator --build-mode debug
+docker run --rm -v "$(pwd):/workspace" ghcr.io/azure-samples/explore-iot-operations/rust-wasm-builder --app-name temperature --build-mode debug
 ```
 
 Output lands under `operators/<name>/bin/<arch>/<mode>/`. CI uses the `Makefile` in this folder to package modules from `operators/`.
 
+To use the current builder before it's published, run `docker build -t aio-wasm-graph-wasm-rust-build .` from `samples/wasm` and use `aio-wasm-graph-wasm-rust-build` in place of the published image. The builder uses Rust 1.95 to support the JSON Schema dependencies of the scenario filters.
+
 ### Rust development essentials
 
-- Install toolchain + target:
+- Install Rust 1.88 or later and the WASI target. The graph crate comes from crates.io. Declare `wit-bindgen` directly because the operator macros generate bindings in your crate.
   ```bash
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
   source $HOME/.cargo/env
@@ -52,8 +54,8 @@ Output lands under `operators/<name>/bin/<arch>/<mode>/`. CI uses the `Makefile`
   edition = "2021"
 
   [dependencies]
-  wit-bindgen = "0.22"
-  wasm_graph_sdk = { version = "=1.1.3", registry = "aio-wg" }
+  wit-bindgen = "0.41"
+  azure_iot_operations_wasm_graph = "=1.6.7"
   serde = { version = "1", default-features = false, features = ["derive"] }
   serde_json = { version = "1", default-features = false, features = ["alloc"] }
 
@@ -63,22 +65,27 @@ Output lands under `operators/<name>/bin/<arch>/<mode>/`. CI uses the `Makefile`
   ```
 - Map operator pattern:
   ```rust
-  use wasm_graph_sdk::macros::map_operator;
-  use wasm_graph_sdk::logger::{self, Level};
+  use azure_iot_operations_wasm_graph::logger::{self, Level};
+  use azure_iot_operations_wasm_graph::macros::map_operator;
 
   #[map_operator]
-  fn transform_data(timestamp: HybridLogicalClock, input: DataModel) -> Result<DataModel, Error> {
+  fn transform_data(input: DataModel) -> Result<DataModel, Error> {
       logger::log(Level::Info, "my-operator", "Processing data");
       Ok(input)
   }
   ```
 - Filter operator pattern:
   ```rust
-  use wasm_graph_sdk::macros::filter_operator;
+  use azure_iot_operations_wasm_graph::macros::filter_operator;
 
   #[filter_operator]
-  fn temperature_filter(_ts: HybridLogicalClock, input: DataModel) -> Result<DataModel, bool> {
-      Ok(matches!(input, DataModel::Temperature(temp) if temp.value > 0.0))
+  fn temperature_filter(input: DataModel) -> Result<bool, Error> {
+      let DataModel::Message(message) = input else {
+          return Ok(false);
+      };
+      let data: serde_json::Value = serde_json::from_slice(&message.payload.read())
+          .map_err(|err| Error { message: err.to_string() })?;
+      Ok(data["temperature"]["value"].as_f64().is_some_and(|value| value > 0.0))
   }
   ```
 - More operators live in `operators/` (temperature, humidity, format, snapshot, collection, enrichment, window, viconverter) for fuller examples and configuration patterns.
@@ -105,8 +112,7 @@ models, or evidence of a customer's process behavior.
 
 ### Build and exercise the operators
 
-Use the public SDK registry configured in `samples/wasm/.cargo/config.toml`.
-Install Rust with the `wasm32-wasip2` target, then run:
+Install Rust 1.88 or later with the `wasm32-wasip2` target, then run:
 
 ```bash
 cd samples/wasm/dataflow-patterns

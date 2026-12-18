@@ -1,11 +1,13 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
+use azure_iot_operations_wasm_graph::command_invoker::{
+    self, CommandRequest, FormatIndicator, SerializedPayload,
+};
+use azure_iot_operations_wasm_graph::file_store;
+use azure_iot_operations_wasm_graph::logger::{self, Level};
+use azure_iot_operations_wasm_graph::macros::map_operator;
 use serde::Serialize;
-use wasm_graph_sdk::command_invoker::{self, CommandRequest, FormatIndicator, SerializedPayload};
-use wasm_graph_sdk::file_store;
-use wasm_graph_sdk::logger::{self, Level};
-use wasm_graph_sdk::macros::map_operator;
 
 // The id of the data flow's file store for the inference connector's write folder.
 const RESPONSES_STORE: &str = "responses";

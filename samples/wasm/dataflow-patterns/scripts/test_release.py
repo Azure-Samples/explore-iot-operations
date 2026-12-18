@@ -101,7 +101,7 @@ class ReleaseTests(unittest.TestCase):
         try:
             path = workspace / "Cargo.lock"
             pinned = (
-                '[[package]]\nname = "wasm_graph_sdk"\nversion = "1.1.3"\n\n'
+                '[[package]]\nname = "azure_iot_operations_wasm_graph"\nversion = "1.6.7"\n\n'
                 '[[package]]\nname = "module-dataflow-patterns-helper"\nversion = "1.0.0"\n'
             )
             original = 'version = 4\n' + "".join(
@@ -130,8 +130,8 @@ class ReleaseTests(unittest.TestCase):
         source = workspace / "sample"
         source.mkdir(parents=True)
         try:
-            pins = ('[dependencies]\nwasm_graph_sdk = { version = "=1.1.3", registry = "aio-wg" }\n'
-                    'wit-bindgen = "=0.22.0"\nserde_json = "=1.0.145"\n')
+            pins = ('[dependencies]\nazure_iot_operations_wasm_graph = "=1.6.7"\n'
+                    'wit-bindgen = "=0.41.0"\nserde_json = "=1.0.145"\n')
             for role, name in prepare.MODULES.items():
                 directory = source / "filter" if role == "filter" else source
                 directory.mkdir(exist_ok=True)
@@ -143,9 +143,9 @@ class ReleaseTests(unittest.TestCase):
             )
             (source / "filter" / "src").mkdir()
             (source / "filter" / "src" / "lib.rs").write_text("// filter component\n")
-            lock_pins = ('[[package]]\nname = "wasm_graph_sdk"\nversion = "1.1.3"\n'
-                         'source = "registry+https://example.invalid/index"\n\n'
-                         '[[package]]\nname = "wit-bindgen"\nversion = "0.22.0"\n')
+            lock_pins = ('[[package]]\nname = "azure_iot_operations_wasm_graph"\nversion = "1.6.7"\n'
+                         'source = "registry+https://github.com/rust-lang/crates.io-index"\n\n'
+                         '[[package]]\nname = "wit-bindgen"\nversion = "0.41.0"\n')
             (source / "Cargo.lock").write_text(
                 'version = 4\n' + "".join(
                     f'[[package]]\nname = "{name}"\nversion = "1.0.0-rc.3"\n\n'
