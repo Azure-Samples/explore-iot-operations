@@ -2,6 +2,14 @@
 
 All notable changes to **Azure Edge Desktop (AED)** binary releases published in `Azure-Samples/explore-iot-operations` are recorded here, newest first.
 
+## [1.1.1419] - 2026-12-18
+
+Eliminates large SSH `exec` stdin staging on remote Windows PCs for cache hits and SFTP-promoted runs, reuses SHA-256-verified on-disk host scripts across stages with zero-byte stdin (`-InputFormat None`), and bounds fallback stdin reads to 30 seconds:
+
+- **Zero-stdin PowerShell execution & hash-verified on-disk reuse:** Empty-stdin PowerShell calls pass `-InputFormat None` and close channel input with zero bytes written. Each stage first checks `%ProgramData%\AioEdge\ssh` (enforcing non-link checks, admin-only ACLs, and held `FileShare.Read` handles through `ComputeHash` and child execution) so already-staged `windows-host.ps1` and `local-path-storage.yaml` run immediately with zero bytes transferred.
+- **SFTP-first staging with SFTP-owned cleanup:** When files are missing or updated, AED uploads both files over SFTP into a unique `.aio-edge/stage-<nonce>` directory, verifies SHA-256 through opened handles before promoting them into admin-only `%ProgramData%\AioEdge\ssh`, holds read-locked verification streams through `-File` execution, and performs bounded best-effort non-recursive SFTP `unlink`/`rmdir` cleanup behind channel release.
+- **30-second input-read fallback & `MaxSessions=1` recovery:** When SFTP is unavailable, fails before ready, or uploads outside `%USERPROFILE%`, AED closes the SFTP channel cleanly (preventing session-slot leaks on `MaxSessions=1` servers) and falls back to a stdin loader with a 30-second input-read deadline so stalled reads exit `3` instead of leaving orphaned `powershell.exe` processes.
+
 ## [1.1.1418] - 2026-12-18
 
 Addresses the remote Windows SSH install hang reported during 1.1.1417 field testing on Windows 10 IoT Enterprise LTSC Build 19044, adds K3s readiness progress updates, hardens non-interactive Linux node commands, and improves Windows Install progress feedback:

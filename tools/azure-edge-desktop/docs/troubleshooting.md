@@ -57,7 +57,7 @@ This guide covers the most common issues encountered when preparing edge devices
 **Symptom:** An earlier AED build (`1.1.1417` or earlier) installed AKS Edge Essentials over SSH to a Windows x86-64 host and then stopped emitting output between stages.
 
 **Fix:**
-- Upgrade to **AED `1.1.1418` or later**, which stages the Windows host script over SSH using exact-length reads instead of waiting for stdin EOF, streams stdin in backpressure-aware chunks, flushes step markers immediately, and emits periodic K3s readiness progress updates during deployment.
+- Upgrade to **AED `1.1.1419` or later**, which stages the Windows host script once over SFTP (with SHA-256 verification and admin-only `%ProgramData%\AioEdge\ssh` ACLs), reuses the verified on-disk copy across stages with zero-byte stdin (`-InputFormat None`), bounds any non-SFTP fallback stdin read to 30 seconds, flushes step markers immediately, and emits periodic K3s readiness progress updates during deployment.
 - Open **Show details** on the **Install** tab to inspect live step output (`Host script verified; starting stage ...` and K3s API polling attempts), and verify the SSH account is a member of the remote Windows PC's **Administrators** group.
 
 ## 8. Installer exits immediately with exit code `2`
