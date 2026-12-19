@@ -1,0 +1,28 @@
+# Security model
+
+**Azure Edge Desktop (AED)** is designed to run on a local Windows workstation under your own user identity, keeping credentials isolated and requiring explicit approval for mutating actions.
+
+## 1. Credential and identity isolation
+
+- **No workstation Azure CLI copying:** AED never copies your local `~/.azure` directory or refresh tokens onto a remote Linux edge device. Linux targets authenticate independently via Microsoft Entra device code sign-in.
+- **No plaintext secrets in memory-only SSH fields:** SSH passwords, private-key passphrases, and `sudo` passwords stay in memory only, use `autocomplete="off"`, and are never written to `%APPDATA%\AIO Edge Desktop` or diagnostic logs.
+- **Trusted SSH host keys:** On first connection to an SSH target, AED displays the host key fingerprint for verification and saves trusted fingerprints locally under `%APPDATA%\AIO Edge Desktop`. If a host key changes unexpectedly, AED refuses to connect until you review and resolve the mismatch.
+- **Short-lived MQTT tokens:** **MQTT Viewer** mints short-lived Kubernetes ServiceAccount tokens (`K8S-SAT`) over TLS instead of creating static broker passwords.
+
+## 2. Explicit approvals and ARM-first operations
+
+- **Read-only checks first:** **Check device** and status inspections never mutate the edge device or Azure resources.
+- **User-approved mutations:** Installing K3s, changing Raspberry Pi 5 boot settings, onboarding Azure Arc, creating AIO instances, installing demos, enabling observability, and running **Reset to fresh** all require explicit user clicks and confirmation.
+- **ARM-first control plane:** Azure Arc and Azure IoT Operations lifecycle operations execute through Azure Resource Manager (`az connectedk8s`, `az iot ops`) rather than ad hoc cluster patches. For Arc-only clusters without Azure RBAC, **Set up access through Azure** creates a per-account Flux configuration (`aed-arc-access-<object ID>`) pinned to an exact commit SHA of [`../flux/access/cluster-role-binding.yaml`](../flux/access/cluster-role-binding.yaml) — no credentials in Git, no arbitrary manifests, and automatic pruning when removed. Where a cluster-side helper action cannot be solved through ARM (such as deploying local demo simulators), AED discloses the action clearly before running it.
+
+## 3. Standalone EULA and Windows installer trust
+
+- **Per-user installation (no admin rights):** `Azure-Edge-Desktop-Setup-<version>.exe` installs only for the current Windows user under `%LOCALAPPDATA%\Programs\aio-edge-desktop\`.
+- **Mandatory interactive EULA on fresh install and updates:** Both fresh installs and upgrades (`--updated`) present the full **Azure Edge Desktop Standalone EULA** and require interactive acceptance before copying files. Silent installer invocations (`/S` or `--updated /S`) exit immediately with exit code `2` without installing or overwriting an existing installation. The uninstaller keeps `/S` support for clean removal.
+- **Bundled offline EULA inside the app:** The installer stages the exact approved Standalone EULA at `resources\standalone-terms.txt` inside the app directory. When you open **Help** › **License (EULA)**, AED reads only that verified regular file inside its own `resources` directory (refusing symlinks, path traversal, or oversized files), computes and displays its live **SHA-256** digest, and lets you copy the exact text via **Copy EULA**.
+- **Electron hardening:** Renderer windows run with `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, strict Content Security Policy, deny-all web permission defaults, and Electron fuses locked (`runAsNode: false`, `enableNodeCliInspectArguments: false`, `onlyLoadAppFromAsar: true`).
+- **Unsigned installer notice:** Current Windows release installers are unsigned. Always verify `Azure-Edge-Desktop-Setup-<version>.exe` against the release's `SHA256SUMS.txt` (`Get-FileHash -Algorithm SHA256`) before running it, and follow your organization's endpoint-trust policy.
+
+## 4. Redacted diagnostics
+
+When you generate diagnostics via **Admin** › **Diagnostics** › **Generate app logs**, AED applies redaction filters to strip bearer tokens, SAS signatures, passwords, SSH private keys, Key Vault secrets, and connection strings before saving the `.log` file. Review any diagnostic export before sharing it externally.

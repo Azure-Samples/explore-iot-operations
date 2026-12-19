@@ -1,0 +1,18 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: aed-arc-access-${AED_OBJECT_ID}
+  labels:
+    app.kubernetes.io/managed-by: aio-edge-desktop
+    aio-edge-desktop.io/route: arc-access-flux
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: User
+    apiGroup: rbac.authorization.k8s.io
+    name: "${AED_USER_PRINCIPAL_NAME}"
+  - kind: User
+    apiGroup: rbac.authorization.k8s.io
+    name: "${AED_OBJECT_ID}"
