@@ -51,10 +51,9 @@ The left sidebar always shows **Connect** and **Help**, and unlocks target views
 1. Open **Connect** › **New cluster** › **Linux**.
 2. Choose **SSH** (enter host/IP, port, username, and SSH key or password) or **This computer** when running on Linux.
 3. Verify the SSH host key fingerprint on first connection (AED stores trusted fingerprints locally under `%APPDATA%\AIO Edge Desktop`).
-4. Run **Check device** to inspect OS, architecture, CPUs, total/available RAM, free disk space, and K3s/Arc/AIO status.
-   - On supported Ubuntu 24.04 with ≥ 16 GB RAM, setup proceeds immediately.
-   - On an evaluation Linux profile (Ubuntu 22.04/26.04/26.10, Debian 12/13, Raspberry Pi OS 12/13, or 8–15 GB RAM), review and check the explicit **Evaluation acknowledgment** box first.
-   - On Raspberry Pi 5, if cgroups or 4096-byte page size are not enabled yet, click **Fix boot settings & reboot** (see [Device preparation](./device-preparation.md#raspberry-pi-5-boot-repair)).
+4. AED checks the Linux device when it connects. Review **Environment status** for preparation, Arc and AIO. If the check needs sudo, select **Check with sudo password**.
+   - For an evaluation profile, review and accept the evaluation conditions before setup.
+   - On Raspberry Pi 5, review any [boot repair and restart](./device-preparation.md#raspberry-pi-5-boot-repair) included in the preparation approval.
 5. Choose how to install:
    - **One-click default (`Tiny` broker):** Click **Set up everything** to run K3s preparation, Azure sign-in, Arc enrollment, Arc access, Operations Experience access, AIO (`Tiny` profile), and the terminal toolbox end to end.
    - **Custom broker memory profile on > 8 GB RAM:** Run **Prepare cluster** first, then open **Admin** › **Arc + AIO**, pick **`Low`** (≥ 10 GB), **`Medium`** (≥ 12 GB), or **`High`** (≥ 16 GB) under **Broker profile**, and click **Enable Arc + AIO** (see [Broker memory profiles and RAM](./arc-and-aio.md#broker-memory-profiles-and-ram)).
@@ -65,6 +64,22 @@ The left sidebar always shows **Connect** and **Help**, and unlocks target views
 2. On **Install**, sign in to Azure and check the suggested region, resource group and cluster name. Choose **Preview on** for prev2612 or **Preview off (GA)** for 2612. Check the [release details](./arc-and-aio.md#release-trains), then accept the **AKS Edge Essentials license terms** and click **Install**.
 3. AED checks Windows edition, x86-64, administrator rights, Hyper-V, **≥ 10 GiB (`10,240 MiB`) available memory**, ≥ 4 logical processors, ≥ 52 GB free disk, and conflicting Kubernetes installs, then installs AKS Edge Essentials with its `10,240 MiB` Linux VM and connects the cluster to Azure Arc.
 4. In the same workspace and account, select **Connect through Arc**. Check the runtime and billable resources before approving **Install Azure IoT Operations**. This separate step uses the `Tiny` broker memory profile.
+
+### Recover a stopped installation
+
+Keep the original workspace connected. After a failure or cancellation, wait for the previous run to finish stopping. Expand **Recovery terminal** where offered, enter `steps` and press Enter or select **Run check**. Use `help` to see which checks are available.
+
+| Command | What you can check |
+| --- | --- |
+| `context`, `steps`, `logs` | The target and attempt, reported steps and up to 12 recent activity lines for that run. |
+| `host` | Linux preparation state or the presence of an AKS Edge deployment on Windows. The check stages a status script and can require sudo or administrator approval. |
+| `account`, `nodes`, `arc`, `pods` | On Linux, check the device's Azure CLI account, node readiness and pressure, or ready Arc and AIO pod counts. Cluster checks require the original verified cluster. |
+| `inspect` | Refresh AIO readiness on the current **Connect through Arc** connection. |
+| `clear` | Clear the displayed history, not the activity journal. |
+
+Do not enter passwords or shell commands. For interactive work on a connected Linux SSH device, use **Open Terminal & Ops** when available and stop that console before resuming.
+
+Choose **Resume** where offered. Review the remaining work and approvals. On Windows, check the displayed runtime, names and license terms first. A detected deployment is not proof that its node is ready or that a previous process stopped. [Check the PC before retrying](./troubleshooting.md#read-a-windows-trace) if the result is uncertain. If your target or account has changed, reconnect and review its current state.
 
 ## 4. Demos and optional observability
 

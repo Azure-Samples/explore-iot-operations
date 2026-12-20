@@ -14,11 +14,11 @@ This guide covers the most common issues encountered when preparing edge devices
 
 ## 2. Raspberry Pi 5 K3s or AIO pods fail to start
 
-**Symptom:** **Check device** reports missing memory cgroups or `16384`-byte kernel pages on a Raspberry Pi 5.
+**Symptom:** Preparation reports missing memory cgroups or `16384`-byte kernel pages on a Raspberry Pi 5.
 
 **Fix:**
-- Click **Fix boot settings & reboot** in AED. It adds `cgroup_memory=1 cgroup_enable=memory` to `/boot/firmware/cmdline.txt` and sets `kernel=kernel8.img` in `/boot/firmware/config.txt` for 4096-byte pages, then reboots cleanly.
-- After the device reconnects, rerun **Check device** and proceed with **Prepare cluster**.
+- Review the [boot repair](./device-preparation.md#raspberry-pi-5-boot-repair) in the preparation approval. If the repair could not start, select **Fix & restart** when offered.
+- Let AED reconnect and verify the restart. If the wait times out, select **Resume recovery** on the recovery card.
 
 ## 3. Storage headroom refusal
 
@@ -26,7 +26,7 @@ This guide covers the most common issues encountered when preparing edge devices
 
 **Fix:**
 - Free space on `/` (and `/var/lib/rancher` if separate) until the host has at least **10 GiB free**, **20% free capacity**, and **10% free inodes**.
-- Remove unused container images (`sudo crictl rmi --prune`) or old logs (`sudo journalctl --vacuum-time=3d`) on the Linux host, then rerun **Check device**.
+- After freeing space, reconnect and review **Environment status**. Retry only the operation that stopped.
 
 ## 4. Azure sign-in, MFA, or Conditional Access errors (`AADSTS50076`, `AADSTS53000`)
 
@@ -60,6 +60,19 @@ This guide covers the most common issues encountered when preparing edge devices
 - Use **AED 1.1.1421 or later**. AED reuses the verified script on the PC. The Windows deployment stage now allows up to 120 minutes. Readiness checks wait up to 15 minutes for the node, K3s service, fresh private kubeconfig and Kubernetes API.
 - A timeout or lost connection does not mean the deployment stopped. Check `Get-AksEdgeDeploymentInfo` and `Get-AksEdgeLogs` on the PC, wait for existing work to finish, then reconnect and choose **Install again**. Do not delete the VM or start a second creation because a disk exists.
 - Open **Show details** on the **Install** tab to inspect live step output (`Host script verified; starting stage ...` and K3s API polling attempts), and verify the SSH account is a member of the remote Windows PC's **Administrators** group.
+
+### Read a Windows trace
+
+In AED 1.1.1422 or later, select **Export redacted activity** or **Open saved logs**. Find `Windows run=` for the affected install or removal. Compare `seq` within that run only. Use `mode`, `stage`, `stageNo` and `event` to distinguish an SSH transfer, an administrator prompt, a running script and cleanup.
+
+| Observation | What it means |
+| --- | --- |
+| `event=waiting` | Compare `stageMs`, `sinceOutputMs` and `sinceProgressMs`. A new log line does not necessarily mean a step advanced. |
+| `event=heartbeat` | The host reported activity, not readiness. Check `heartbeatAgeMs` and the last progress change. |
+| `probe` and `attempt` | The last reported unsuccessful readiness check. Not every attempt is logged. `remainingMs` and `idleRemainingMs` are limits, not completion estimates. |
+| `event=cancel-requested` or `event=completion-unknown` | The process may still be running. Check the PC before starting another install. |
+
+If the installation stopped, use the [Recovery terminal](./user-guide.md#recover-a-stopped-installation) in the same workspace. Review exported logs for identifying details before sharing them.
 
 ## 8. Installer exits immediately with exit code `2`
 

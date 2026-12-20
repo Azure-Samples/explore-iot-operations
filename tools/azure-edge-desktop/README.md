@@ -3,7 +3,7 @@
 **Azure Edge Desktop (AED)** is a standalone desktop application that turns a Linux edge device or a Windows x86-64 PC into a ready-to-use Azure Arc and Azure IoT Operations (AIO) environment, or connects directly to an existing Azure Arc-enabled cluster. Everything runs under your own Microsoft Entra / Azure sign-in with explicit approvals, built-in demo workloads, optional observability, and an integrated operations console.
 
 > [!NOTE]
-> **Binary distribution:** Large Windows installer binaries (`~345 MB`) are distributed exclusively through [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`), not committed to Git.
+> **Binary distribution:** Look for published Windows installers on [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`). A documentation update does not publish a binary. If the tag or assets are missing, the release is not available here yet.
 
 ## Key capabilities
 
@@ -12,6 +12,7 @@
   - **New cluster · Linux:** Connect over SSH (or locally on a Linux host) to a 64-bit Ubuntu, Debian, or Raspberry Pi OS device; run one-click **Set up everything** (K3s, Azure login, Azure Arc, Arc access, Operations Experience access, AIO, and terminal toolbox) or run each stage individually.
   - **New cluster · Windows:** Choose the AIO runtime, install AKS Edge Essentials on a Windows x86-64 PC (this PC or over SSH), connect through Azure Arc, and approve AIO separately.
 - **Parallel devices:** Choose **Workspaces** > **New workspace** to prepare a Pi while installing on a Windows PC. Use separate devices and Azure resource groups.
+- **Installation recovery:** Use the [Recovery terminal](./docs/user-guide.md#recover-a-stopped-installation) to check a stopped attempt in its original workspace. On Windows, [read the trace](./docs/troubleshooting.md#read-a-windows-trace) before retrying if the previous process might still be running.
 - **AIO 2612:** Latest offers [GA 1.5.87 or preview 1.6.0-preview.115](./docs/arc-and-aio.md#release-trains) with `azure-iot-ops` 2.12.0. Existing installations keep their own runtime.
 - **Demos and optional observability:** Deploy OPC UA simulators, MQTT factory telemetry, ONVIF/media camera streams, Azure Container Storage enabled by Azure Arc (ACSA), ONNX WebAssembly image recognition (adapted to your MQTT broker memory profile), and Foundry Local inference, plus optional Azure Monitor and Azure Managed Grafana dashboards.
 - **Terminal & Ops:** Always-available in-cluster **Terminal**, **`k9s`**, **MQTT Viewer** (`mqttui`), **Camera live view**, **Show an image from a topic**, **Use my own tools** (local `kubectl` / MQTT Explorer), and **Files** volume browser.

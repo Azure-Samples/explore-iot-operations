@@ -11,10 +11,10 @@ Azure Edge Desktop (AED) lands in `Azure-Samples/explore-iot-operations` as a **
 
 | Item | Convention | Example |
 | --- | --- | --- |
-| Release tag | `azure-edge-desktop-v<X.Y.Z>` | `azure-edge-desktop-v1.1.1421` |
-| Release title | `Azure Edge Desktop v<X.Y.Z>` | `Azure Edge Desktop v1.1.1421` |
-| Installer asset | `Azure-Edge-Desktop-Setup-<X.Y.Z>.exe` | `Azure-Edge-Desktop-Setup-1.1.1421.exe` |
-| Checksum asset | `SHA256SUMS.txt` | `<sha256>  Azure-Edge-Desktop-Setup-1.1.1421.exe` |
+| Release tag | `azure-edge-desktop-v<X.Y.Z>` | `azure-edge-desktop-v1.1.1422` |
+| Release title | `Azure Edge Desktop v<X.Y.Z>` | `Azure Edge Desktop v1.1.1422` |
+| Installer asset | `Azure-Edge-Desktop-Setup-<X.Y.Z>.exe` | `Azure-Edge-Desktop-Setup-1.1.1422.exe` |
+| Checksum asset | `SHA256SUMS.txt` | `<sha256>  Azure-Edge-Desktop-Setup-1.1.1422.exe` |
 
 Never publish single-architecture test installers (`*-test-only.exe`).
 
@@ -34,7 +34,7 @@ Before creating a release:
 
 1. Open **Actions** › **Azure Edge Desktop Release** (`.github/workflows/azure-edge-desktop-release.yml`) and select **Run workflow**:
    - `action`: `create-release`
-   - `version`: `<X.Y.Z>` (for example `1.1.1421`)
+   - `version`: `<X.Y.Z>` (for example `1.1.1422`)
    - `installer_sha256`: 64-character SHA-256 of `Azure-Edge-Desktop-Setup-<version>.exe`
    - `installer_size_bytes`: exact byte length of the `.exe`
    - `eula_sha256`: 64-character SHA-256 of the bundled Standalone EULA
@@ -46,7 +46,7 @@ Before creating a release:
 ## Option B: Publish directly with the GitHub CLI
 
 ```bash
-VERSION="1.1.1421"
+VERSION="1.1.1422"
 TAG="azure-edge-desktop-v${VERSION}"
 ASSET="Azure-Edge-Desktop-Setup-${VERSION}.exe"
 

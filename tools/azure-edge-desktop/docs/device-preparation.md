@@ -28,11 +28,11 @@ If storage falls below any floor, AED refuses the mutating step with exact curre
 
 Raspberry Pi 5 devices running Raspberry Pi OS or Ubuntu frequently boot with `16 KB` kernel pages or missing memory cgroups, which prevents K3s and AIO pods from starting.
 
-When **Check device** detects missing memory cgroups (`cgroup_memory=1 cgroup_enable=memory`) or a non-4096-byte kernel page size:
+On an eligible Raspberry Pi 5, preparation can repair missing memory cgroups or switch from a 16 KB-page kernel to an installed 4 KB-page kernel. Other incompatible page sizes require manual review.
 
-1. AED reports the exact kernel parameter gap and offers **Fix boot settings & reboot**.
-2. With your approval, AED updates `/boot/firmware/cmdline.txt` (adding `cgroup_memory=1 cgroup_enable=memory`) and `/boot/firmware/config.txt` (setting `kernel=kernel8.img` for 4096-byte pages when required), then reboots the device cleanly.
-3. Once the device comes back online, rerun **Check device** and continue with **Prepare cluster** or **Set up everything**.
+1. Review the preparation approval. It covers the required boot changes, one restart and automatic reconnection.
+2. AED backs up the affected files. When needed, it adds `cgroup_memory=1 cgroup_enable=memory` to the boot command line or selects `kernel=kernel8.img` for 4096-byte pages. During this repair it can also enable the PCIe connector. If the repair could not start, review the message before selecting **Fix & restart** when offered.
+3. AED reconnects over SSH and verifies the boot changes before continuing. If it times out, use **Resume recovery** on the recovery card for the same device.
 
 ## What Prepare cluster installs on Linux
 

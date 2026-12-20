@@ -2,6 +2,12 @@
 
 Notable **Azure Edge Desktop (AED)** changes, newest first. A version listed here is not proof that the corresponding binary has been published in this repository. Check the [Releases page](https://github.com/Azure-Samples/explore-iot-operations/releases) for available downloads.
 
+## [1.1.1422] - 2026-12-20
+
+- **Installation recovery:** Inspect the stopped attempt and run named checks in the [Recovery terminal](./docs/user-guide.md#recover-a-stopped-installation). **Resume** repeats the relevant checks and approvals. It does not replay a shell command.
+- **Windows diagnostics:** [Trace a local or SSH run](./docs/troubleshooting.md#read-a-windows-trace) from staging and elevation through readiness, cancellation and cleanup. Compare elapsed time, recent output and progress within one attempt.
+- **Desktop dependencies:** Fluent UI React components move from 9.75.0 to 9.75.3, React icons from 2.0.344 to 2.0.348 and `hls.js` from 1.7.4 to 1.7.5.
+
 ## [1.1.1421] - 2026-12-20
 
 - **AIO 2612:** Latest uses `azure-iot-ops` 2.12.0 for GA 1.5.87 and preview 1.6.0-preview.115. Packaging checks both against Microsoft release metadata. A registry tag alone does not qualify a release.
