@@ -4,6 +4,7 @@
 
 ## 1. Credential and identity isolation
 
+- **Workspaces:** Each window has an isolated renderer, protected operator profile and journal. Windows belong to the same OS account, not different security principals. Trusted hosts and settings remain private to each slot on this computer. Adoption records are shared so a different window cannot bypass cleanup protections. Unconfirmed Arc cleanup prevents slot reuse until restart.
 - **No workstation Azure CLI copying:** AED never copies your local `~/.azure` directory or refresh tokens onto a remote Linux edge device. Linux targets authenticate independently via Microsoft Entra device code sign-in.
 - **No plaintext secrets in memory-only SSH fields:** SSH passwords, private-key passphrases, and `sudo` passwords stay in memory only, use `autocomplete="off"`, and are never written to `%APPDATA%\AIO Edge Desktop` or diagnostic logs.
 - **Trusted SSH host keys:** On first connection to an SSH target, AED displays the host key fingerprint for verification and saves trusted fingerprints locally under `%APPDATA%\AIO Edge Desktop`. If a host key changes unexpectedly, AED refuses to connect until you review and resolve the mismatch.

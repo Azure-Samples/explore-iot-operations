@@ -54,3 +54,5 @@ For a Windows target (**Connect** › **New cluster** › **Windows**):
 - **VM profile:** AED deploys the AKS Edge Essentials K3s quickstart profile with a **`10,240 MiB` (`10 GiB`)** Linux VM.
 - **Broker profile:** Windows AKS Edge Essentials uses the fixed **`Tiny`** MQTT broker memory profile so the `10 GiB` VM retains enough headroom for AIO system pods, demos, and optional observability.
 - **Local vs SSH:** On **This PC**, AED runs with explicit elevation prompts where AKS Edge Essentials requires administrator rights. Over **SSH**, AED connects to OpenSSH on the remote Windows x86-64 host using the credentials you provide.
+- **Concurrent work:** If another window may hold the same cluster, AED checks ownership before installing or removing it. This can require another administrator prompt. Wait for an unidentified Arc connection or another Windows change to finish.
+- **Deployment progress:** VM deployment can take up to 120 minutes. A heartbeat does not mean that K3s is ready. See [Windows troubleshooting](./troubleshooting.md#7-remote-windows-ssh-install-appears-stalled-during-aks-edge-essentials-deployment).

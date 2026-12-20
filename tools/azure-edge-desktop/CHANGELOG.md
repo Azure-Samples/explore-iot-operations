@@ -1,6 +1,14 @@
 # Azure Edge Desktop changelog
 
-All notable changes to **Azure Edge Desktop (AED)** binary releases published in `Azure-Samples/explore-iot-operations` are recorded here, newest first.
+Notable **Azure Edge Desktop (AED)** changes, newest first. A version listed here is not proof that the corresponding binary has been published in this repository. Check the [Releases page](https://github.com/Azure-Samples/explore-iot-operations/releases) for available downloads.
+
+## [1.1.1421] - 2026-12-20
+
+- **AIO 2612:** Latest uses `azure-iot-ops` 2.12.0 for GA 1.5.87 and preview 1.6.0-preview.115. Packaging checks both against Microsoft release metadata. A registry tag alone does not qualify a release.
+- **Windows setup:** Choose preview or GA before **Install**. **Install AIO** through Arc remains a separate approval for the verified cluster and account.
+- **Long waits and retry:** AKS Edge deployment can run for up to 120 minutes. After a timeout, check the PC before retrying. AED verifies the node, K3s, a fresh private kubeconfig and the API, not just the virtual disk.
+- **Parallel devices:** **Workspaces** opens up to four windows with separate sign-ins, activity and cancellation. Use different devices and Azure resource groups.
+- **Event Grid:** Review the namespace-wide MQTT session limit and management permission changes before enabling Live Data or management actions.
 
 ## [1.1.1419] - 2026-12-18
 

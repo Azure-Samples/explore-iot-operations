@@ -14,9 +14,14 @@ Under **Admin** › **Arc + AIO** (and during guided setup), AED supports three 
 
 | Train | Current release | Notes |
 | --- | --- | --- |
-| **Latest** (default) | `2610` (`az iot ops` GA train; optional preview toggle `prev2610`) | Recommended for new environments; supports ONVIF/media connector templates `>= 1.6.5` |
-| **Previous (`n-1`)** | `2609` | Supported one-release-back train |
-| **Two back (`n-2`)** | `2608` | Supported two-releases-back train |
+| **Latest**, preview off | [2612 GA](https://github.com/Azure/azure-iot-operations/releases/tag/v1.5.87), `1.5.87` | `azure-iot-ops` 2.12.0 |
+| **Latest**, preview on (new profile default) | [prev2612](https://github.com/Azure/azure-iot-operations/releases/tag/v1.6.0-preview.115), `1.6.0-preview.115` | `azure-iot-ops` 2.12.0; preview terms and a 3 GiB broker volume |
+| **Previous (`n-1`)** | `2610`, `1.5.45` | `azure-iot-ops` 2.11.2 |
+| **Two back (`n-2`)** | `2609`, `1.4.112` | `azure-iot-ops` 2.10.0 |
+
+Latest uses the newest qualified CLI and runtime at packaging. AED does not install an arbitrary newer tag from Microsoft Container Registry. A qualified GA build without a public release name is shown by version alone. An older preview is not an alias for the new one. Changing this setting does not switch channels on a running instance.
+
+The default Latest companions are cert-manager 1.3.0 and Secret Store 1.7.1. When enabling Live Data on prev2612, review the effect on **all** MQTT clients: the CLI can raise the namespace-wide session limit to 10 per authentication name. Management actions check the namespace's permission bindings before enabling. An external writer can still add a legacy binding that the CLI removes after the check.
 
 ## Broker memory profiles and RAM
 

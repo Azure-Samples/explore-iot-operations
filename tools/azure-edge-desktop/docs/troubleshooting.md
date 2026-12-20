@@ -50,14 +50,15 @@ This guide covers the most common issues encountered when preparing edge devices
 **Symptom:** Media or ONVIF camera demo fails template validation on AIO 2610+.
 
 **Fix:**
-- Ensure the AIO release train is set to **Latest** (`2610`) and redeploy the camera demo from **Demos** so AED uses connector template versions `>= 1.6.5`.
+- Check the media or ONVIF connector under **Admin** > **Arc + AIO** > **Component versions**. Use 1.6.5 or newer. Changing the AIO release train does not upgrade an existing template.
 
 ## 7. Remote Windows SSH install appears stalled during AKS Edge Essentials deployment
 
-**Symptom:** An earlier AED build (`1.1.1417` or earlier) installed AKS Edge Essentials over SSH to a Windows x86-64 host and then stopped emitting output between stages.
+**Symptom:** An earlier build stopped between SSH stages, or deployment timed out after 45 minutes despite progress messages. Retrying found a disk but could not export a kubeconfig.
 
 **Fix:**
-- Upgrade to **AED `1.1.1419` or later**, which stages the Windows host script once over SFTP (with SHA-256 verification and admin-only `%ProgramData%\AioEdge\ssh` ACLs), reuses the verified on-disk copy across stages with zero-byte stdin (`-InputFormat None`), bounds any non-SFTP fallback stdin read to 30 seconds, flushes step markers immediately, and emits periodic K3s readiness progress updates during deployment.
+- Use **AED 1.1.1421 or later**. AED reuses the verified script on the PC. The Windows deployment stage now allows up to 120 minutes. Readiness checks wait up to 15 minutes for the node, K3s service, fresh private kubeconfig and Kubernetes API.
+- A timeout or lost connection does not mean the deployment stopped. Check `Get-AksEdgeDeploymentInfo` and `Get-AksEdgeLogs` on the PC, wait for existing work to finish, then reconnect and choose **Install again**. Do not delete the VM or start a second creation because a disk exists.
 - Open **Show details** on the **Install** tab to inspect live step output (`Host script verified; starting stage ...` and K3s API polling attempts), and verify the SSH account is a member of the remote Windows PC's **Administrators** group.
 
 ## 8. Installer exits immediately with exit code `2`

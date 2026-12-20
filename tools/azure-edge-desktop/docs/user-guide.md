@@ -20,6 +20,8 @@
 
 ## 2. Workspace navigation
 
+Select **Workspaces** > **New workspace** in the header to work on another device without interrupting the first installation. Up to four windows have separate sign-ins, settings, progress and logs. Use a different device and Azure resource group in each. Select an existing workspace to bring it forward. **Cancel** applies only to work in that window and does not undo remote changes.
+
 The left sidebar always shows **Connect** and **Help**, and unlocks target views as you connect:
 
 | Sidebar tab | Availability | Purpose |
@@ -60,9 +62,9 @@ The left sidebar always shows **Connect** and **Help**, and unlocks target views
 ### C. Set up a new Windows x86-64 PC (AKS Edge Essentials)
 
 1. Open **Connect** › **New cluster** › **Windows** and select **This PC** or **Over SSH**.
-2. On the **Install** tab, sign in to Azure (AED pre-fills your **Tenant ID**, **Subscription ID**, and live editable defaults **`rg-aio-edge`** / **`aksee-edge`** plus suggested region, which you can accept directly or edit), accept the **AKS Edge Essentials license terms**, and click **Install**.
+2. On **Install**, sign in to Azure and check the suggested region, resource group and cluster name. Choose **Preview on** for prev2612 or **Preview off (GA)** for 2612. Check the [release details](./arc-and-aio.md#release-trains), then accept the **AKS Edge Essentials license terms** and click **Install**.
 3. AED checks Windows edition, x86-64, administrator rights, Hyper-V, **≥ 10 GiB (`10,240 MiB`) available memory**, ≥ 4 logical processors, ≥ 52 GB free disk, and conflicting Kubernetes installs, then installs AKS Edge Essentials with its `10,240 MiB` Linux VM and connects the cluster to Azure Arc.
-4. Open **Azure Arc** to **Connect through Arc** and **Install Azure IoT Operations** (uses the `Tiny` broker memory profile).
+4. In the same workspace and account, select **Connect through Arc**. Check the runtime and billable resources before approving **Install Azure IoT Operations**. This separate step uses the `Tiny` broker memory profile.
 
 ## 4. Demos and optional observability
 

@@ -10,7 +10,9 @@
 - **Three ways to start (from one Connect screen):**
   - **Existing cluster:** Connect to an Arc-enabled Kubernetes cluster through Azure Arc Cluster Connect, open consoles, or run **Install AIO** on a single-node cluster without AIO.
   - **New cluster · Linux:** Connect over SSH (or locally on a Linux host) to a 64-bit Ubuntu, Debian, or Raspberry Pi OS device; run one-click **Set up everything** (K3s, Azure login, Azure Arc, Arc access, Operations Experience access, AIO, and terminal toolbox) or run each stage individually.
-  - **New cluster · Windows:** Install AKS Edge Essentials on a Windows x86-64 PC (this PC or over SSH), connect through Azure Arc, and install AIO.
+  - **New cluster · Windows:** Choose the AIO runtime, install AKS Edge Essentials on a Windows x86-64 PC (this PC or over SSH), connect through Azure Arc, and approve AIO separately.
+- **Parallel devices:** Choose **Workspaces** > **New workspace** to prepare a Pi while installing on a Windows PC. Use separate devices and Azure resource groups.
+- **AIO 2612:** Latest offers [GA 1.5.87 or preview 1.6.0-preview.115](./docs/arc-and-aio.md#release-trains) with `azure-iot-ops` 2.12.0. Existing installations keep their own runtime.
 - **Demos and optional observability:** Deploy OPC UA simulators, MQTT factory telemetry, ONVIF/media camera streams, Azure Container Storage enabled by Azure Arc (ACSA), ONNX WebAssembly image recognition (adapted to your MQTT broker memory profile), and Foundry Local inference, plus optional Azure Monitor and Azure Managed Grafana dashboards.
 - **Terminal & Ops:** Always-available in-cluster **Terminal**, **`k9s`**, **MQTT Viewer** (`mqttui`), **Camera live view**, **Show an image from a topic**, **Use my own tools** (local `kubectl` / MQTT Explorer), and **Files** volume browser.
 - **In-app Help tab (User manual + EULA):** Always available in the sidebar with a searchable offline **User manual** (including RAM and MQTT broker memory profile tables) and **License (EULA)** showing the bundled **Azure Edge Desktop Standalone EULA**, its verified SHA-256 fingerprint, a **Copy EULA** button, and an expandable MIT open-source license notice.
