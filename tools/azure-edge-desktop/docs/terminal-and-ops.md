@@ -20,6 +20,7 @@
 | --- | --- |
 | **Linux device (after K3s + toolbox)** | Connects over your trusted SSH session into the cluster's read/ops toolbox environment |
 | **Linux device (before K3s)** | Opens a direct device shell over SSH so you can inspect logs or host configuration |
+| **WSL 2 Preview** | The device shell runs as `aed` over a private local SSH connection. **Restart device** is unavailable. If Ubuntu needs a restart, finish work, disconnect and restart only the `AzureEdgeDesktop` distribution from Windows. |
 | **Windows PC (AKS Edge Essentials)** | Runs against the local or SSH-connected AKS Edge Essentials K3s cluster |
 | **Existing Arc cluster** | Uses **Azure Arc Cluster Connect** (`az connectedk8s proxy`) under your signed-in Azure identity to attach an ephemeral session pod — no SSH or inbound firewall ports required |
 

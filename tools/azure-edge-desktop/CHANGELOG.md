@@ -2,6 +2,22 @@
 
 Notable **Azure Edge Desktop (AED)** changes, newest first. A version listed here is not proof that the corresponding binary has been published in this repository. Check the [Releases page](https://github.com/Azure-Samples/explore-iot-operations/releases) for available downloads.
 
+## [1.1.1425] - 2026-12-22
+
+- **Camera management on AIO 2612:** AED waits for the Event Grid creation time when it isn't in the first response. Live Data shares this fix. If management setup stopped on versions 1.1.1421 through 1.1.1424, [retry with the same account](./docs/arc-and-aio.md#retry-camera-management-setup) without deleting the namespace. A live Enable has not been verified with this release.
+- **WSL 2 Preview:** [Connect a dedicated Ubuntu 24.04 guest](./docs/user-guide.md#d-try-wsl-2-on-this-pc) on Windows 11 ARM64 or x64 for local K3s evaluation. WSL setup does not require Docker Desktop or its Kubernetes cluster.
+- **Windows setup:** AKS Edge Essentials stays the default on eligible x64 editions. Its checks now distinguish a verified disabled Docker Desktop Kubernetes feature from a running or unverified cluster.
+- On one Windows ARM64 PC, the packaged app prepared K3s in WSL 2 and reconnected after restarting AED. The node reported Ready. The shared kernel already met the [file and watch limits](./docs/troubleshooting.md#wsl-2-preview). This local test did not enroll Azure Arc or install Azure IoT Operations.
+
+## [1.1.1424] - 2026-12-21
+
+- **AKS Edge Essentials:** Choose the default 10 GiB VM or an 8 GiB evaluation VM. A new VM also needs a 500 MiB host reserve. Setup now reports deployment phases and checks interrupted attempts before retrying.
+- **Cameras:** Improved Event Grid region checks and recovery, connector diagnostics and live video startup. A working snapshot is not proof of a live stream.
+
+## [1.1.1423] - 2026-12-21
+
+- Windows SSH setup explains a verified staging refusal before installation or removal.
+
 ## [1.1.1422] - 2026-12-20
 
 - **Installation recovery:** Inspect the stopped attempt and run named checks in the [Recovery terminal](./docs/user-guide.md#recover-a-stopped-installation). **Resume** repeats the relevant checks and approvals. It does not replay a shell command.

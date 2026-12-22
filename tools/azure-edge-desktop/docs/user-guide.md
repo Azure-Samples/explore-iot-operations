@@ -27,9 +27,9 @@ The left sidebar always shows **Connect** and **Help**, and unlocks target views
 | Sidebar tab | Availability | Purpose |
 | --- | --- | --- |
 | **Overview** | When connected | Target summary, cluster/Arc/AIO status, next recommended action, and quick links to Azure Portal, Operations Experience, and Grafana |
-| **Connect** | Always | Start screen for **Existing cluster**, **New cluster · Linux**, and **New cluster · Windows**, plus saved environments |
-| **Install** | New cluster (before AIO is ready) | Guided setup flow (**Set up everything** on Linux, or AKS Edge Essentials + Arc + AIO on Windows) |
-| **Azure Arc** | Connected target | Azure sign-in, Arc enrollment, Arc access, Operations Experience access, and AIO instance status |
+| **Connect** | Always | Choose a target or use **Set up everything** for a connected Linux device, including Ubuntu in WSL 2 |
+| **Install** | Connected Windows x64 target | Set up AKS Edge Essentials |
+| **Azure Arc** | Connected Windows x64 target | Connect through Arc and review the Azure IoT Operations installation |
 | **Demos** | When AIO is ready | One-click demo catalog (OPC UA, MQTT, ONVIF/media cameras, ACSA, ONNX image recognition, Foundry Local) |
 | **Observability** | When AIO is ready | Optional Azure Monitor Managed Prometheus + Azure Managed Grafana deployment and dashboard links |
 | **Terminal & Ops** | When connected | In-cluster **Terminal**, **`k9s`**, **MQTT Viewer**, **Camera live view**, **Show an image from a topic**, **Use my own tools**, and **Files** |
@@ -60,10 +60,20 @@ The left sidebar always shows **Connect** and **Help**, and unlocks target views
 
 ### C. Set up a new Windows x86-64 PC (AKS Edge Essentials)
 
-1. Open **Connect** › **New cluster** › **Windows** and select **This PC** or **Over SSH**.
-2. On **Install**, sign in to Azure and check the suggested region, resource group and cluster name. Choose **Preview on** for prev2612 or **Preview off (GA)** for 2612. Check the [release details](./arc-and-aio.md#release-trains), then accept the **AKS Edge Essentials license terms** and click **Install**.
-3. AED checks Windows edition, x86-64, administrator rights, Hyper-V, **≥ 10 GiB (`10,240 MiB`) available memory**, ≥ 4 logical processors, ≥ 52 GB free disk, and conflicting Kubernetes installs, then installs AKS Edge Essentials with its `10,240 MiB` Linux VM and connects the cluster to Azure Arc.
+1. Open **Connect** › **New cluster · Windows**. Select **Install on this PC**, then **Continue to Install** with AKS Edge Essentials, or **Connect over SSH** for another x64 PC.
+2. On **Install**, sign in to Azure and check the suggested region, resource group and cluster name. Choose **Preview on** for prev2612 or **Preview off (GA)** for 2612. Check the [release details](./arc-and-aio.md#release-trains).
+3. Keep the default 10 GiB VM or select **Use an 8 GiB Linux VM for evaluation only**. Then accept the **AKS Edge Essentials license terms** and click **Install**. AED checks [Windows prerequisites and the memory reserve](./device-preparation.md#windows-x86-64-pcs-aks-edge-essentials), installs AKS Edge Essentials and connects the cluster to Azure Arc.
 4. In the same workspace and account, select **Connect through Arc**. Check the runtime and billable resources before approving **Install Azure IoT Operations**. This separate step uses the `Tiny` broker memory profile.
+
+### D. Try WSL 2 on this PC
+
+For local demos on Windows 11 ARM64 or x64, use a current [WSL 2 installation](https://learn.microsoft.com/en-us/windows/wsl/install). This is not AKS Edge Essentials or a production AIO configuration.
+
+1. Open **Connect** › **New cluster · Windows** › **Install on this PC**. On ARM64 and Home, WSL 2 Preview is the only local method. If both methods are offered, choose WSL 2 instead of AKS Edge Essentials.
+2. Choose a dedicated Linux password on first use. Keep it for later connections. Do not use your Windows password.
+3. Review the account and guest changes, tick the approval and select **Connect to Ubuntu**. AED prepares or reopens its own Ubuntu 24.04 distribution. Before login, it checks [shared kernel limits](./troubleshooting.md#wsl-2-preview). The workstation owner may need to raise them manually. This step does not enroll Azure Arc.
+4. Check Ubuntu on **Overview**, then return to **Connect** for **Set up everything**. Review the evaluation acknowledgment, Azure sign-in and billable resources. Keep the connection open during your demo.
+5. After sleep or restart, reconnect with the same Linux password and check readiness before continuing. Disconnecting does not remove Azure resources. See [WSL troubleshooting](./troubleshooting.md#wsl-2-preview).
 
 ### Recover a stopped installation
 

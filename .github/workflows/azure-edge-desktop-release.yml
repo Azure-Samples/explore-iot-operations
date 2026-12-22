@@ -15,7 +15,7 @@ on:
           - create-release
           - verify-release
       version:
-        description: "Release version (X.Y.Z, for example 1.1.1422)"
+        description: "Release version (X.Y.Z, for example 1.1.1425)"
         type: string
         required: true
       installer_sha256:

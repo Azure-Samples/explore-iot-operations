@@ -61,6 +61,20 @@ This guide covers the most common issues encountered when preparing edge devices
 - A timeout or lost connection does not mean the deployment stopped. Check `Get-AksEdgeDeploymentInfo` and `Get-AksEdgeLogs` on the PC, wait for existing work to finish, then reconnect and choose **Install again**. Do not delete the VM or start a second creation because a disk exists.
 - Open **Show details** on the **Install** tab to inspect live step output (`Host script verified; starting stage ...` and K3s API polling attempts), and verify the SSH account is a member of the remote Windows PC's **Administrators** group.
 
+### WSL 2 Preview
+
+Open **Admin** › **Diagnostics** › **Generate app logs**. Look for `WSL 2 stage=` and elapsed time. Check the Windows build, `wsl --version`, `wsl --list --verbose`, network access to Ubuntu packages and the Linux account password. A successful connection is not proof that K3s or Azure Arc is ready.
+
+At `limits`, AED checks shared kernel values before account setup or login. In PowerShell run `wsl -d AzureEdgeDesktop -u root --exec sysctl fs.inotify.max_user_instances fs.inotify.max_user_watches fs.file-max`. The minima are 8192 instances, 524288 watches and 100000 open files. A fresh WSL VM can have only 128 instances. With workstation owner approval, raise only the low limits using the command AED shows. For example, for low instances alone, run `wsl -d AzureEdgeDesktop -u root --exec sysctl -w fs.inotify.max_user_instances=8192`. For low watches alone, use `fs.inotify.max_user_watches=524288` instead. Never lower a higher value. Keep the guest running and reconnect. The VM can reset these values on restart.
+
+If `AzureEdgeDesktop` is absent, approve a fresh install. AED verifies the new distribution before replacing a valid old `%LOCALAPPDATA%\AzureEdgeDesktop\wsl-registration` file. If the guest exists without its matching record, AED refuses to adopt it. Restore the matching guest and record from a trusted backup, or use another target.
+
+Only to discard **your own verified disposable guest**, remove any Azure resources separately, back up needed files, finish guest work, close AED and verify its name. Then `wsl --unregister AzureEdgeDesktop` in PowerShell [permanently deletes the guest and its data](https://learn.microsoft.com/en-us/windows/wsl/basic-commands#unregister-or-uninstall-a-linux-distribution), not Azure resources. Once `wsl --list --verbose` confirms absence, you can remove only the registration file. Do not delete an unknown guest or shut down all WSL distributions.
+
+For network cameras, check [WSL networking](https://learn.microsoft.com/en-us/windows/wsl/networking), multicast, VPN routing and firewall policy separately from snapshot and video playback.
+
+For **AKS Edge Essentials** only, check `docker desktop kubernetes status` on the target PC if Docker Desktop is installed. AED requires a verified `disabled` result, not an empty container list. No Docker change is required for WSL.
+
 ### Read a Windows trace
 
 In AED 1.1.1422 or later, select **Export redacted activity** or **Open saved logs**. Find `Windows run=` for the affected install or removal. Compare `seq` within that run only. Use `mode`, `stage`, `stageNo` and `event` to distinguish an SSH transfer, an administrator prompt, a running script and cleanup.
@@ -69,6 +83,8 @@ In AED 1.1.1422 or later, select **Export redacted activity** or **Open saved lo
 | --- | --- |
 | `event=waiting` | Compare `stageMs`, `sinceOutputMs` and `sinceProgressMs`. A new log line does not necessarily mean a step advanced. |
 | `event=heartbeat` | The host reported activity, not readiness. Check `heartbeatAgeMs` and the last progress change. |
+| `event=deployment-phase` | Last recognized AKS Edge phase, such as host networking, Linux disk extraction or VM creation. |
+| `event=deployment-stalled` | Heartbeats continued for ten minutes without an observed phase change. Check the host logs before retrying. |
 | `probe` and `attempt` | The last reported unsuccessful readiness check. Not every attempt is logged. `remainingMs` and `idleRemainingMs` are limits, not completion estimates. |
 | `event=cancel-requested` or `event=completion-unknown` | The process may still be running. Check the PC before starting another install. |
 

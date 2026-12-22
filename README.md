@@ -65,7 +65,7 @@ See the [Advanced Guide](./quickstart/README_ADVANCED.md) for detailed technical
 
 Prefer a guided desktop experience without scripting? Download **[Azure Edge Desktop (AED)](./tools/azure-edge-desktop/README.md)** from [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`). It provides:
 
-- Guided setup for 64-bit Linux devices (Ubuntu, Debian, Raspberry Pi 5 over SSH or locally) and Windows x86-64 PCs (AKS Edge Essentials)
+- Guided setup for 64-bit Linux devices, AKS Edge Essentials on x64 Windows, and a local Ubuntu and K3s evaluation in WSL 2 on Windows 11 ARM64 or x64
 - Direct connection to existing Azure Arc-enabled clusters through Azure Arc Cluster Connect
 - Built-in demos (OPC UA, MQTT, ONVIF/media cameras, ACSA, ONNX image recognition, Foundry Local) and optional Azure Monitor + Managed Grafana observability
 - Integrated **Terminal & Ops** (in-cluster terminal, `k9s`, MQTT Viewer, camera live view, file browser) and offline **Help** tab (user manual and standalone EULA)

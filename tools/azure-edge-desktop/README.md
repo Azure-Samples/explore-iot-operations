@@ -1,6 +1,6 @@
 # Azure Edge Desktop
 
-**Azure Edge Desktop (AED)** is a standalone desktop application that turns a Linux edge device or a Windows x86-64 PC into a ready-to-use Azure Arc and Azure IoT Operations (AIO) environment, or connects directly to an existing Azure Arc-enabled cluster. Everything runs under your own Microsoft Entra / Azure sign-in with explicit approvals, built-in demo workloads, optional observability, and an integrated operations console.
+**Azure Edge Desktop (AED)** prepares a Linux device or Windows PC for Azure Arc and Azure IoT Operations (AIO), or connects to an existing Arc-enabled cluster. It uses your own Azure sign-in and provides guided setup, demo workloads, observability, and an operations console.
 
 > [!NOTE]
 > **Binary distribution:** Look for published Windows installers on [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`). A documentation update does not publish a binary. If the tag or assets are missing, the release is not available here yet.
@@ -10,7 +10,7 @@
 - **Three ways to start (from one Connect screen):**
   - **Existing cluster:** Connect to an Arc-enabled Kubernetes cluster through Azure Arc Cluster Connect, open consoles, or run **Install AIO** on a single-node cluster without AIO.
   - **New cluster · Linux:** Connect over SSH (or locally on a Linux host) to a 64-bit Ubuntu, Debian, or Raspberry Pi OS device; run one-click **Set up everything** (K3s, Azure login, Azure Arc, Arc access, Operations Experience access, AIO, and terminal toolbox) or run each stage individually.
-  - **New cluster · Windows:** Choose the AIO runtime, install AKS Edge Essentials on a Windows x86-64 PC (this PC or over SSH), connect through Azure Arc, and approve AIO separately.
+  - **New cluster · Windows:** Select **Install on this PC**. On Windows 11 ARM64 or Home, try [Ubuntu in WSL 2](./docs/user-guide.md#d-try-wsl-2-on-this-pc). AKS Edge Essentials is the default on eligible x64 editions. **Connect over SSH** still sets up AKS Edge Essentials on a remote x64 PC.
 - **Parallel devices:** Choose **Workspaces** > **New workspace** to prepare a Pi while installing on a Windows PC. Use separate devices and Azure resource groups.
 - **Installation recovery:** Use the [Recovery terminal](./docs/user-guide.md#recover-a-stopped-installation) to check a stopped attempt in its original workspace. On Windows, [read the trace](./docs/troubleshooting.md#read-a-windows-trace) before retrying if the previous process might still be running.
 - **AIO 2612:** Latest offers [GA 1.5.87 or preview 1.6.0-preview.115](./docs/arc-and-aio.md#release-trains) with `azure-iot-ops` 2.12.0. Existing installations keep their own runtime.
@@ -46,7 +46,8 @@
 | --- | --- |
 | **Workstation (AED installer)** | Windows 10/11 on **ARM64** or **x64** (one universal installer; ARM64 verified natively, x64 verified under Windows on ARM emulation; 32-bit Windows unsupported). |
 | **Target — Linux device** | 64-bit Linux (**ARM64** or **AMD64**). **Validated profile:** Ubuntu 24.04 with ≥ 4 CPUs, ≥ 16 GB total RAM, ≥ 10 GB available RAM, and ≥ 10 GB allocatable cluster memory (including NVIDIA Jetson AGX Orin on JetPack 7.2.1). **Evaluation profile (explicit acknowledgment):** Ubuntu 22.04, 24.04, 26.04, 26.10; Debian 12, 13; Raspberry Pi OS 12, 13 (≥ 8 GB cluster memory for `Tiny` broker). ARM32 is refused. |
-| **Target — Windows PC** | Windows x86-64 PC with Hyper-V (local or over SSH) running AKS Edge Essentials (`10,240 MiB` Linux VM quickstart profile). |
+| **Target — Windows x64** | AKS Edge Essentials with Hyper-V, locally or over SSH. The Linux VM defaults to 10 GiB, with an optional 8 GiB evaluation size. |
+| **Target — WSL 2 Preview** | Local Windows 11 ARM64 or x64, build 22621 or later, with current WSL 2. Dedicated Ubuntu 24.04 with native K3s. Demos only, not production. Docker is not required. |
 | **Target — Existing Arc cluster** | Single-node Arc-enabled K3s cluster reachable through Azure Arc Cluster Connect. |
 | **Azure subscription** | Any Azure subscription where your signed-in account holds required resource-group, provider-registration, and role-assignment permissions (see [Azure prerequisites](./docs/azure-prerequisites.md)). |
 

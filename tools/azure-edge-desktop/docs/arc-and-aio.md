@@ -23,6 +23,16 @@ Latest uses the newest qualified CLI and runtime at packaging. AED does not inst
 
 The default Latest companions are cert-manager 1.3.0 and Secret Store 1.7.1. When enabling Live Data on prev2612, review the effect on **all** MQTT clients: the CLI can raise the namespace-wide session limit to 10 per authentication name. Management actions check the namespace's permission bindings before enabling. An external writer can still add a legacy binding that the CLI removes after the check.
 
+## Retry camera management setup
+
+If AED 1.1.1421 through 1.1.1424 stopped at **Enable camera management actions** immediately after creating the Event Grid namespace, do not delete the namespace or reinstall AIO.
+
+1. Update AED to 1.1.1425 or later. Connect to the same device with the account used for setup.
+2. Select **Admin** > **Azure** > **Management actions** > **Read management actions**.
+3. Check the instance and role changes. Select **Enable management actions** if offered. This does not replay a camera command.
+
+AED can use Azure's record that this account created the namespace after the AIO instance, or the workspace's own creation proof for up to 24 hours. The 24-hour limit applies to workspace proof, not Azure's record. Both recovery paths check the registry endpoints, role recipients, topic spaces and permission bindings. Live Data does not use these recovery paths. If verification fails, have an Azure administrator check ownership and existing consumers.
+
 ## Broker memory profiles and RAM
 
 Azure IoT Operations sets MQTT broker pod count, memory limits, and cluster-admission memory floors from the **broker memory profile** chosen at `az iot ops create` time.
@@ -33,7 +43,7 @@ Azure IoT Operations sets MQTT broker pod count, memory limits, and cluster-admi
 
 Why `Tiny` is the default:
 - A single-node edge cluster runs K3s system pods, Azure Arc agents, AIO core services, demo workloads (OPC UA, MQTT, cameras, ONNX, ACSA), and optional observability (`~1,540 MiB` for Managed Prometheus + Grafana collectors).
-- Starting with `Tiny` guarantees reliable deployment across 8 GB boards (such as Raspberry Pi 5 8 GB), 10 GiB AKS Edge Essentials VMs, and larger workstations alike without starving demo workloads.
+- `Tiny` reduces baseline consumption. It does not guarantee that every workload fits on a small device. Check actual node capacity and utilization.
 - `az iot ops create` rejects clusters with less than `10 GB` allocatable memory unless `--ops-config operator.webhook.validation.minCapacityMemoryGB=8` is passed. AED automatically adds that exact flag whenever **`Tiny`** is selected.
 
 ### Exact profile configuration table
@@ -56,7 +66,8 @@ Which profile is used depends on **which setup path you run**:
 | --- | --- | --- |
 | **Linux — Set up everything** (one-click) | Always **`Tiny`** | No — run **Prepare cluster** first, then choose a profile in **Admin** › **Arc + AIO** before **Enable Arc + AIO** |
 | **Linux — Admin › Arc + AIO › Enable Arc + AIO** | Defaults to **`Tiny`**; uses your selected **`Tiny`**, **`Low`**, **`Medium`**, or **`High`** | **Yes** — select **Broker profile** before clicking **Enable Arc + AIO** |
-| **Windows — AKS Edge Essentials** (`10,240 MiB` VM) | Always **`Tiny`** | No — fixed to `Tiny` to keep headroom inside the `10 GiB` VM |
+| **Windows — AKS Edge Essentials** (10 GiB default, 8 GiB evaluation) | Always **`Tiny`** | No. The 8 GiB VM requires a separate capacity review and acknowledgment. |
+| **WSL 2 Preview** | Linux **Set up everything** uses **`Tiny`** | Follow the Linux workflow. Check the resources available to Ubuntu before changing the profile. |
 | **Existing Arc cluster — Install AIO** | Always **`Tiny`** | No — fixed to `Tiny` for safe single-node installation |
 
 ### Recommended profile by total device RAM (Linux)

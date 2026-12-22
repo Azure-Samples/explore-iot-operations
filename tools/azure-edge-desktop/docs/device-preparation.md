@@ -1,6 +1,6 @@
 # Device preparation
 
-This guide explains how **Azure Edge Desktop (AED)** checks and prepares 64-bit Linux edge devices and Windows x86-64 PCs before connecting them to Azure Arc and Azure IoT Operations (AIO).
+This guide explains how **Azure Edge Desktop (AED)** prepares Linux devices, Windows x64 PCs and local WSL guests before connecting them to Azure Arc and Azure IoT Operations (AIO).
 
 ## Linux target profiles
 
@@ -39,10 +39,16 @@ On an eligible Raspberry Pi 5, preparation can repair missing memory cgroups or 
 When you approve **Prepare cluster** (or **Set up everything**), AED runs an idempotent sequence on the Linux device:
 
 1. **System prerequisites:** Verifies 64-bit kernel, cgroups v2 / memory cgroup, `curl`, `jq`, `ca-certificates`, and storage floors.
-2. **Kernel limits (`sysctl`):** Raises `fs.inotify.max_user_instances` (`8192`) and `fs.inotify.max_user_watches` (`524288`) so AIO pods and Arc agents do not exhaust file watches.
+2. **Kernel limits (`sysctl`):** On a standalone Linux device AED configures `fs.inotify.max_user_instances` (`8192`), `fs.inotify.max_user_watches` (`524288`) and `fs.file-max` (`100000`). In WSL 2 it checks these minima without loading that tuning file into the shared kernel.
 3. **K3s (`v1.33.6+k3s1`):** Installs single-node K3s with local-path storage and writes kubeconfig permissions cleanly for the target user (`~/.kube/config`).
 4. **CLI tooling on the target:** Installs or verifies **Azure CLI** (`>= 2.70` with `connectedk8s` and `azure-iot-ops` extensions), **`kubectl`**, and **Helm**.
 5. **Readiness verification:** Waits for the K3s node to reach `Ready` and records actual allocatable CPU and memory (`kubectl get node`) so later AIO steps can validate broker memory profile floors accurately.
+
+## WSL 2 Preview on Windows 11
+
+On ARM64 or x64 build 22621 or later, [use the local WSL route](./user-guide.md#d-try-wsl-2-on-this-pc). It runs native Ubuntu 24.04 and K3s with containerd, not Docker Kubernetes. Check systemd, 4 KB kernel pages, cgroups, storage and capacity **inside Ubuntu**. Aim for 4 CPUs, 16 GB total and 10 GB available RAM. WSL shares resources with other distributions. The Windows VM size selector does not apply.
+
+Microsoft [lists ARM64 Ubuntu 24.04 with K3s](https://learn.microsoft.com/en-us/azure/iot-operations/deploy-iot-ops/overview-deploy#supported-linux-environments) but does not list WSL itself as a validated AIO environment. Use this route only for evaluation.
 
 ## Windows x86-64 PCs (AKS Edge Essentials)
 
@@ -50,9 +56,10 @@ For a Windows target (**Connect** › **New cluster** › **Windows**):
 
 - **Architecture:** Windows 10/11 Pro, Enterprise, or IoT Enterprise, or Windows Server 2019/2022 on x86-64 (Windows ARM64 hosts are not supported as AKS Edge Essentials targets; you can still run AED on Windows ARM64 to manage remote Linux devices, remote Windows x86-64 PCs over SSH, or existing Arc clusters).
 - **Virtualization:** Hyper-V enabled with hardware virtualization support.
-- **Host capacity:** At least **10 GiB (`10,240 MiB`) of available memory** for the `10,240 MiB` Linux VM (Microsoft's quickstart prerequisites list 16 GB available; AED checks for 10 GiB available so 16 GB Windows PCs can install), **4 logical processors**, and **52 GB free** on the system drive.
-- **VM profile:** AED deploys the AKS Edge Essentials K3s quickstart profile with a **`10,240 MiB` (`10 GiB`)** Linux VM.
-- **Broker profile:** Windows AKS Edge Essentials uses the fixed **`Tiny`** MQTT broker memory profile so the `10 GiB` VM retains enough headroom for AIO system pods, demos, and optional observability.
+- **Host capacity:** At least **4 logical processors** and **52 GB free** on the system drive. Allow **10,740 MiB** available at creation for the default 10 GiB VM or **8,692 MiB** for the evaluation VM. Both include a 500 MiB reserve.
+- **VM profile:** 10 GiB by default or 8 GiB for low-traffic evaluation. The choice never resizes an existing guest.
+- **Broker profile:** AKS Edge Essentials uses `Tiny`. The smaller VM requires a separate AIO evaluation acknowledgment and at least 8 GB allocatable on the node.
+- **Docker Desktop:** The standard machine-wide installation can stay if its signed plugin confirms Kubernetes is disabled. An active or unknown state blocks this path.
 - **Local vs SSH:** On **This PC**, AED runs with explicit elevation prompts where AKS Edge Essentials requires administrator rights. Over **SSH**, AED connects to OpenSSH on the remote Windows x86-64 host using the credentials you provide.
 - **Concurrent work:** If another window may hold the same cluster, AED checks ownership before installing or removing it. This can require another administrator prompt. Wait for an unidentified Arc connection or another Windows change to finish.
 - **Deployment progress:** VM deployment can take up to 120 minutes. A heartbeat does not mean that K3s is ready. See [Windows troubleshooting](./troubleshooting.md#7-remote-windows-ssh-install-appears-stalled-during-aks-edge-essentials-deployment).
