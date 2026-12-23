@@ -4,17 +4,17 @@ This Docker image provides a base environment for building WebAssembly (WASM) ap
 
 ## Features
 
-- Based on Alpine Linux with Rust 1.85
+- Based on Alpine Linux with Rust 1.95.0
 - Pre-configured for WASM compilation with `wasm32-wasip2` target
 - Required build tools: clang, lld, musl-dev, git, perl, make, cmake
-- Environment variables for Azure IoT Operations Cargo registry
+- Builds operators with `azure_iot_operations_wasm_graph` from crates.io
 
 ## Usage
 
-This base image is intended to be used as a build stage in multi-stage Docker builds for WASM operators:
+Build this base image from this directory with `docker build -t aio-wasm-graph-wasm-rust-build .`. Use it as a build stage in multi-stage Docker builds for WASM operators:
 
 ```dockerfile
-ARG IMAGE=ghcr.io/azure-samples/explore-iot-operations/wasm-rust-build:latest
+ARG IMAGE=aio-wasm-graph-wasm-rust-build
 FROM $IMAGE AS operator-build
 
 ARG APP_NAME
@@ -31,22 +31,21 @@ RUN if [ "${BUILD_MODE}" = "release" ]; then \
     fi
 
 FROM scratch
-ARG BUILD_MODE
+ARG BUILD_MODE="release"
 ARG APP_NAME
-COPY --from=operator-build "/src/target/wasm32-wasip2/${BUILD_MODE}/${APP_NAME}.wasm" "${APP_NAME}.wasm"
+COPY --from=operator-build "/src/target/wasm32-wasip2/${BUILD_MODE}/${APP_NAME//-/_}.wasm" "${APP_NAME}.wasm"
 ENTRYPOINT [ "${APP_NAME}.wasm" ]
 ```
 
 ## Build Arguments
 
-- `RUST_VERSION`: Rust version to use (default: 1.85)
+- `RUST_VERSION`: Rust version to use (default: 1.95.0)
 - `ARCH`: Target architecture (default: x86_64)
 
 ## Environment Variables
 
-- `CARGO_REGISTRIES_AZURE_WASM_SDK_INDEX`: Azure IoT Operations Cargo registry URL
 - `CARGO_NET_GIT_FETCH_WITH_CLI`: Use Git CLI for fetching dependencies
 
 ## Publishing
 
-This image is automatically built and published to GitHub Container Registry via GitHub Actions when changes are made to the `docker/wasm-rust-build/` directory.
+The [Rust builder workflow](../../.github/workflows/wasm-rust-build.yml) publishes the separate [standalone builder](../../samples/wasm/README.md#rust-builds-docker-builder) from `samples/wasm/Dockerfile`.

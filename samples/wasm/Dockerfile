@@ -1,5 +1,5 @@
 # Rust WASM Builder Runtime Environment
-ARG RUST_VERSION=1.87
+ARG RUST_VERSION=1.95.0
 FROM rust:${RUST_VERSION}-alpine
 
 ARG ARCH="x86_64"
@@ -8,8 +8,6 @@ ARG ARCH="x86_64"
 RUN apk add --no-cache clang lld musl-dev git perl make cmake
 RUN rustup target add wasm32-wasip2 ${ARCH}-unknown-linux-gnu
 
-# Set up cargo registry for Azure IoT Operations packages
-ENV CARGO_REGISTRIES_AIO_WG_INDEX="sparse+https://pkgs.dev.azure.com/azure-iot-sdks/iot-operations/_packaging/preview/Cargo/index/"
 ENV CARGO_NET_GIT_FETCH_WITH_CLI=true
 
 # Create directories
@@ -79,11 +77,11 @@ mkdir -p "/workspace/bin/$ARCH/$BUILD_MODE"
 echo "Building WASM component..."
 if [ "$BUILD_MODE" = "release" ]; then
     cargo build --release --target wasm32-wasip2
-    cp "/workspace/target/wasm32-wasip2/release/${APP_NAME}.wasm" "/workspace/bin/$ARCH/$BUILD_MODE/${APP_NAME}.wasm"
 else
     cargo build --target wasm32-wasip2
-    cp "/workspace/target/wasm32-wasip2/debug/${APP_NAME}.wasm" "/workspace/bin/$ARCH/$BUILD_MODE/${APP_NAME}.wasm"
 fi
+CRATE_NAME=$(printf '%s' "$APP_NAME" | tr '-' '_')
+cp "/workspace/target/wasm32-wasip2/$BUILD_MODE/$CRATE_NAME.wasm" "/workspace/bin/$ARCH/$BUILD_MODE/$APP_NAME.wasm"
 
 echo "Build complete! Output: bin/$ARCH/$BUILD_MODE/${APP_NAME}.wasm"
 EOF

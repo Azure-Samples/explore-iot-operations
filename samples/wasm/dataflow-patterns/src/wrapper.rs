@@ -48,7 +48,7 @@ fn initialize(configuration: ModuleConfiguration) -> bool {
 fn report(counter: &str, error: Option<&str>) {
     #[cfg(target_arch = "wasm32")]
     {
-        use wasm_graph_sdk::{logger, metrics};
+        use azure_iot_operations_wasm_graph::{logger, metrics};
         let _ = metrics::add_to_counter(counter, metrics::CounterValue::U64(1), None);
         if let Some(error) = error {
             logger::log(logger::Level::Error, "module-dataflow-patterns/map", error);
@@ -75,8 +75,8 @@ fn observe(output: &Value) {
                 report(code, None);
             }
             #[cfg(target_arch = "wasm32")]
-            wasm_graph_sdk::logger::log(
-                wasm_graph_sdk::logger::Level::Warn,
+            azure_iot_operations_wasm_graph::logger::log(
+                azure_iot_operations_wasm_graph::logger::Level::Warn,
                 "module-dataflow-patterns/map",
                 &output.to_string(),
             );
@@ -104,7 +104,7 @@ fn data_output(output: Value) -> Value {
     output
 }
 
-#[wasm_graph_sdk::macros::map_operator(init = "initialize")]
+#[azure_iot_operations_wasm_graph::macros::map_operator(init = "initialize")]
 fn map(input: DataModel) -> Result<DataModel, Error> {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

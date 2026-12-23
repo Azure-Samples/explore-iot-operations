@@ -12,9 +12,9 @@ wit_bindgen::generate!({
 mod map_snapshot {
     use std::sync::LazyLock;
 
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::map_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::map_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
 
     use crate::{Measurement, MeasurementObject};
 
@@ -181,10 +181,10 @@ mod map_snapshot {
 }
 
 mod branch_snapshot {
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::branch_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
     use std::sync::OnceLock;
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::branch_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
 
     static SNAPSHOT_MQTT_TOPIC: OnceLock<Vec<u8>> = OnceLock::new();
 
@@ -254,9 +254,9 @@ mod branch_snapshot {
 }
 
 mod accumulate_snapshot {
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::accumulate_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::accumulate_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
 
     use crate::{Measurement, MeasurementObject};
 

@@ -16,8 +16,9 @@ def check(directory):
         wit = subprocess.check_output(
             ["wasm-tools", "component", "wit", str(component)], text=True
         )
-        exports = re.findall(r"^  export ([^;]+);$", wit, re.MULTILINE)
-        expected = [f"wasm-graph:processor/{interface}@1.1.0"]
+        # Newer wasm-tools escapes the WIT keyword `map` as `%map`.
+        exports = re.findall(r"^  export ([^;]+);$", wit.replace("/%map@", "/map@"), re.MULTILINE)
+        expected = [f"wasm-graph:processor/{interface}@1.6.2"]
         if exports != expected:
             raise ValueError(f"{name}: expected only {expected}, found {exports}")
         print(f"{name}: validated; exports only {exports[0]}")

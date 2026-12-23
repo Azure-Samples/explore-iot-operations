@@ -7,10 +7,10 @@ mod otel_enrich {
     use std::sync::OnceLock;
     use std::vec;
 
-    use wasm_graph_sdk::logger::{self, Level};
-    use wasm_graph_sdk::macros::map_operator;
-    use wasm_graph_sdk::metrics::{self, CounterValue, Label};
-    use wasm_graph_sdk::state_store::{self};
+    use azure_iot_operations_wasm_graph::logger::{self, Level};
+    use azure_iot_operations_wasm_graph::macros::map_operator;
+    use azure_iot_operations_wasm_graph::metrics::{self, CounterValue, Label};
+    use azure_iot_operations_wasm_graph::state_store::{self};
 
     static ATTR_KEYS: OnceLock<String> = OnceLock::new();
 

@@ -6,8 +6,8 @@ edition = "2024"
 [dependencies]
 serde_json = "1"
 
-wasm_graph_sdk = { version = "=1.1.1", registry = "aio-sdks" }
-wit-bindgen = "0.46"
+azure_iot_operations_wasm_graph = "=1.6.7"
+wit-bindgen = "0.41"
 
 [lib]
 crate-type = ["cdylib"]
