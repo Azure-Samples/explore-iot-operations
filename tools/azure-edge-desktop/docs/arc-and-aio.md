@@ -66,7 +66,7 @@ Which profile is used depends on **which setup path you run**:
 | --- | --- | --- |
 | **Linux — Set up everything** (one-click) | Always **`Tiny`** | No — run **Prepare cluster** first, then choose a profile in **Admin** › **Arc + AIO** before **Enable Arc + AIO** |
 | **Linux — Admin › Arc + AIO › Enable Arc + AIO** | Defaults to **`Tiny`**; uses your selected **`Tiny`**, **`Low`**, **`Medium`**, or **`High`** | **Yes** — select **Broker profile** before clicking **Enable Arc + AIO** |
-| **Windows — AKS Edge Essentials** (10 GiB default, 8 GiB evaluation) | Always **`Tiny`** | No. The 8 GiB VM requires a separate capacity review and acknowledgment. |
+| **Windows — AKS Edge Essentials** (10 GiB default, 16 GiB, or 8 GiB evaluation) | Always **`Tiny`** | No. The 8 GiB VM requires a separate capacity review and acknowledgment. |
 | **WSL 2 Preview** | Linux **Set up everything** uses **`Tiny`** | Follow the Linux workflow. Check the resources available to Ubuntu before changing the profile. |
 | **Existing Arc cluster — Install AIO** | Always **`Tiny`** | No — fixed to `Tiny` for safe single-node installation |
 
@@ -97,6 +97,7 @@ Azure IoT Operations **does not allow changing the MQTT broker memory profile in
 
 Every setup step is designed to be **idempotent**:
 - If a transient Azure ARM throttling or network error interrupts a stage, rerun the same action — AED inspects existing Arc, Key Vault, Schema Registry, Namespace, and AIO resources and resumes without duplicating them.
+- If **Install AIO** through Azure Arc stopped, select **Check installation readiness**, then **Install AIO**. AED recognizes its own unfinished installation of the same AIO release and goes on from there. It does not repair or replace an installation that something else created.
 - If a previous run left a half-created AIO deployment on a Linux device, use **Admin** › **Reset to fresh** to return the device cleanly to a baseline state before re-deploying.
 
 ## Arc access through Azure (Flux configuration)

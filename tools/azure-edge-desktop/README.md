@@ -2,6 +2,9 @@
 
 **Azure Edge Desktop (AED)** prepares a Linux device or Windows PC for Azure Arc and Azure IoT Operations (AIO), or connects to an existing Arc-enabled cluster. It uses your own Azure sign-in and provides guided setup, demo workloads, observability, and an operations console.
 
+> [!IMPORTANT]
+> AED is for trial use only. It isn't a secure path for production deployments. Use it for trials, demos and learning. For production, follow the [Azure IoT Operations production guidelines](https://learn.microsoft.com/azure/iot-operations/deploy-iot-ops/concept-production-guidelines).
+
 > [!NOTE]
 > **Binary distribution:** Look for published Windows installers on [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`). A documentation update does not publish a binary. If the tag or assets are missing, the release is not available here yet.
 
@@ -10,11 +13,11 @@
 - **Three ways to start (from one Connect screen):**
   - **Existing cluster:** Connect to an Arc-enabled Kubernetes cluster through Azure Arc Cluster Connect, open consoles, or run **Install AIO** on a single-node cluster without AIO.
   - **New cluster · Linux:** Connect over SSH (or locally on a Linux host) to a 64-bit Ubuntu, Debian, or Raspberry Pi OS device; run one-click **Set up everything** (K3s, Azure login, Azure Arc, Arc access, Operations Experience access, AIO, and terminal toolbox) or run each stage individually.
-  - **New cluster · Windows:** Select **Install on this PC**. On Windows 11 ARM64 or Home, try [Ubuntu in WSL 2](./docs/user-guide.md#d-try-wsl-2-on-this-pc). AKS Edge Essentials is the default on eligible x64 editions. **Connect over SSH** still sets up AKS Edge Essentials on a remote x64 PC.
+  - **New cluster · Windows:** Select **Install on this PC**. AED checks the PC without changing it and recommends AKS Edge Essentials or [Ubuntu in WSL 2](./docs/user-guide.md#d-try-wsl-2-on-this-pc). **Connect over SSH** sets up AKS Edge Essentials on another x64 PC after [one short line](./docs/user-guide.md#turn-on-ssh-on-another-windows-pc) there. Cluster, Azure Arc and AIO follow on one page.
 - **Parallel devices:** Choose **Workspaces** > **New workspace** to prepare a Pi while installing on a Windows PC. Use separate devices and Azure resource groups.
-- **Installation recovery:** Use the [Recovery terminal](./docs/user-guide.md#recover-a-stopped-installation) to check a stopped attempt in its original workspace. On Windows, [read the trace](./docs/troubleshooting.md#read-a-windows-trace) before retrying if the previous process might still be running.
+- **Installation recovery:** Use the [Recovery terminal](./docs/user-guide.md#recover-a-stopped-installation) to check a stopped attempt in its original workspace. On Windows, connect again and select **Install**: AED continues a finished cluster and offers to remove an unfinished one. If the outcome is unclear, [read the trace](./docs/troubleshooting.md#read-a-windows-trace).
 - **AIO 2612:** Latest offers [GA 1.5.87 or preview 1.6.0-preview.115](./docs/arc-and-aio.md#release-trains) with `azure-iot-ops` 2.12.0. Existing installations keep their own runtime.
-- **Demos and optional observability:** Deploy OPC UA simulators, MQTT factory telemetry, ONVIF/media camera streams, Azure Container Storage enabled by Azure Arc (ACSA), ONNX WebAssembly image recognition (adapted to your MQTT broker memory profile), and Foundry Local inference, plus optional Azure Monitor and Azure Managed Grafana dashboards.
+- **Demos and optional observability:** On a Linux device or on the [AKS Edge Essentials cluster of a Windows PC](./docs/user-guide.md#demos-on-a-windows-pc), deploy OPC UA simulators, MQTT factory telemetry, ONVIF/media camera streams, Azure Container Storage enabled by Azure Arc (ACSA), ONNX WebAssembly image recognition (adapted to your MQTT broker memory profile), and Foundry Local inference, plus optional Azure Monitor and Azure Managed Grafana dashboards.
 - **Terminal & Ops:** Always-available in-cluster **Terminal**, **`k9s`**, **MQTT Viewer** (`mqttui`), **Camera live view**, **Show an image from a topic**, **Use my own tools** (local `kubectl` / MQTT Explorer), and **Files** volume browser.
 - **In-app Help tab (User manual + EULA):** Always available in the sidebar with a searchable offline **User manual** (including RAM and MQTT broker memory profile tables) and **License (EULA)** showing the bundled **Azure Edge Desktop Standalone EULA**, its verified SHA-256 fingerprint, a **Copy EULA** button, and an expandable MIT open-source license notice.
 
@@ -46,8 +49,8 @@
 | --- | --- |
 | **Workstation (AED installer)** | Windows 10/11 on **ARM64** or **x64** (one universal installer; ARM64 verified natively, x64 verified under Windows on ARM emulation; 32-bit Windows unsupported). |
 | **Target — Linux device** | 64-bit Linux (**ARM64** or **AMD64**). **Validated profile:** Ubuntu 24.04 with ≥ 4 CPUs, ≥ 16 GB total RAM, ≥ 10 GB available RAM, and ≥ 10 GB allocatable cluster memory (including NVIDIA Jetson AGX Orin on JetPack 7.2.1). **Evaluation profile (explicit acknowledgment):** Ubuntu 22.04, 24.04, 26.04, 26.10; Debian 12, 13; Raspberry Pi OS 12, 13 (≥ 8 GB cluster memory for `Tiny` broker). ARM32 is refused. |
-| **Target — Windows x64** | AKS Edge Essentials with Hyper-V, locally or over SSH. The Linux VM defaults to 10 GiB, with an optional 8 GiB evaluation size. |
-| **Target — WSL 2 Preview** | Local Windows 11 ARM64 or x64, build 22621 or later, with current WSL 2. Dedicated Ubuntu 24.04 with native K3s. Demos only, not production. Docker is not required. |
+| **Target — Windows x64** | AKS Edge Essentials with Hyper-V, locally or over SSH. The Linux VM defaults to 10 GiB. Choose 16 GiB, with up to 8 processors, for Foundry Local and camera image recognition, or 8 GiB for evaluation. |
+| **Target — WSL 2 Preview** | Local Windows 11 ARM64 or x64, build 22621 or later. AED can turn on or update WSL. Dedicated Ubuntu 24.04 with native K3s. Demos only, not production. Docker is not required. |
 | **Target — Existing Arc cluster** | Single-node Arc-enabled K3s cluster reachable through Azure Arc Cluster Connect. |
 | **Azure subscription** | Any Azure subscription where your signed-in account holds required resource-group, provider-registration, and role-assignment permissions (see [Azure prerequisites](./docs/azure-prerequisites.md)). |
 

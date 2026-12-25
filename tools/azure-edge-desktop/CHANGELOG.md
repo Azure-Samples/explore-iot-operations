@@ -2,6 +2,35 @@
 
 Notable **Azure Edge Desktop (AED)** changes, newest first. A version listed here is not proof that the corresponding binary has been published in this repository. Check the [Releases page](https://github.com/Azure-Samples/explore-iot-operations/releases) for available downloads.
 
+## [1.1.1426] - 2026-12-25
+
+AED now says on its first page that it is for trial use only, not a secure path for production deployments.
+
+- **A check of this PC:** [**Install on this PC**](./docs/user-guide.md#c-set-up-a-new-windows-x86-64-pc-aks-edge-essentials) reads virtualization, Hyper-V, WSL, other Kubernetes products, memory and disk space. It changes nothing, recommends AKS Edge Essentials or WSL 2 and says what each one still needs.
+- **One line on a remote Windows PC:** Run `winget install Microsoft.OpenSSH.Preview` there and approve it. AED [finds the PC on your network](./docs/user-guide.md#turn-on-ssh-on-another-windows-pc) and sets up the rest from your computer, including the restart for Hyper-V.
+- **Cluster, Azure Arc and AIO on one page:** When **Install** finishes, **Install Azure IoT Operations** connects to the new cluster by itself, shows the review and then the progress. AED knows the cluster again after a restart.
+- **AIO through Azure Arc can finish:** Up to 1.1.1425, AED created AIO, then stopped before the last steps. To finish such an installation, update AED and [continue it](./docs/troubleshooting.md#10-installing-aio-through-azure-arc-stopped). Nothing is created twice.
+- **Demos on a Windows PC:** The [demos run on the AKS Edge Essentials cluster](./docs/user-guide.md#demos-on-a-windows-pc) that **Install** set up, over SSH or on this PC. AED reaches it through Azure Arc.
+- **A shorter navigation on a Windows PC:** **Connect**, **Install** and **Azure Arc** come first while you set the PC up, under [**Setup**](./docs/user-guide.md#2-workspace-navigation). Once AIO runs, they fold into one row, and **Demos** and **Terminal & Ops** come first.
+- **A 16 GiB Linux VM:** On a Windows PC with at least 20 GiB of memory, **Install** offers 16 GiB with up to 8 processors for Foundry Local and camera image recognition.
+- **OPC UA pump demos deliver data again:** AIO 1.6.0-preview.115 refuses an OPC UA server that it doesn't know. **Deploy** still succeeded, but [no pump data arrived](./docs/troubleshooting.md#13-an-opc-ua-pump-demo-brings-no-data). Each pump server now gets a certificate that AIO trusts, and **Deploy** waits until AIO is connected.
+- **The camera snapshots demo keeps what it uses:** AED doesn't remove Foundry Local, or ACSA with the demo's pictures, until [that demo is gone](./docs/user-guide.md#4-demos-and-optional-observability).
+- **Remove works on the whole demo:** If another tool, such as Helm or Flux, took over a part of a demo, or somebody deployed it again meanwhile, **Remove** stops, [says what it found](./docs/troubleshooting.md#16-remove-of-a-demo-stops-and-names-one-of-its-parts) and how to go on. In most cases it hasn't changed anything by then. **Deploy** stops in the same way before it replaces a workload that another tool holds.
+- **.NET apps and ACSA run on new Ubuntu kernels:** On Ubuntu 26.04 and later, the kernel can [crash .NET apps in containers](./docs/troubleshooting.md#18-containers-restart-with-exit-code-139-on-ubuntu-2604-or-later) and [break folders on ACSA's volumes](./docs/troubleshooting.md#19-an-acsa-demo-stops-with-remote-io-error). AED now sets both right when it prepares a Linux device. On a device that an earlier version prepared, select **Install missing host tools** in **Environment status**.
+- **Foundry Local deploys on a Linux device that AED prepared:** **Deploy** asked for a newer Gateway API than K3s brings, and stopped before any change. AED now uses the one that is there.
+- **Checked once more before a deletion:** **Remove this environment** and **Reset to fresh** read again right before each deletion in Azure whether it's still the resource group that you reviewed. [One that somebody created again](./docs/troubleshooting.md#21-a-removal-or-a-reset-says-that-the-resource-group-is-back-or-another-one) under the same name stays.
+- **A device that another computer set up:** The button **Acknowledge evaluation** [went away after a second](./docs/troubleshooting.md#20-evaluation-acknowledgment-needed). It stays now, and **Overview** leads to it.
+- **Remove keeps ACSA that you installed:** If **Deploy** of the ACSA demo stopped at its install and you installed ACSA yourself within ten minutes, **Remove** deleted your extension. It now deletes only the one that Azure confirmed as the demo's. If an earlier version already recorded yours as the demo's, that record stays.
+- **The camera clips demo says why no files arrive:** After ACSA was removed and deployed again within a day, Azure [refuses its uploads for a while](./docs/troubleshooting.md#17-the-camera-clips-demo-uploads-nothing-to-azure). **Remove** no longer waits for them.
+- **Assign gives exactly what you confirm:** In **Use my own tools**, **Assign** gives only the Azure role, and only to the account that its dialog names.
+- **Azure Arc connections last:** A console, a demo or an installation through Azure Arc no longer ends after 45 minutes.
+- **Access to a new Windows cluster:** **Install** gives your Azure account access to the cluster. On a PC that an earlier version set up, select **Install** again: it keeps the cluster and adds the access.
+- **AKS Edge Essentials over SSH:** Versions 1.1.1404 to 1.1.1425 could not finish creating the cluster. [Remove the unfinished setup and install again](./docs/troubleshooting.md#7-remote-windows-ssh-install-appears-stalled-during-aks-edge-essentials-deployment), also when the PC restarted since.
+- **WSL 2 Preview in fewer steps:** AED can turn on or update WSL. Ubuntu needs no Linux password, and your approval lets AED raise two limits that all WSL distributions share. The cluster can keep running after AED closes.
+- **Missing tools:** AED adds kubectl and Helm with winget, and the Azure CLI extensions that it needs, for your account only. **Install** on a Windows PC replaces another version of `connectedk8s` than 1.11.3. The page or the review names the changes first.
+- **A deleted Azure Arc registration:** When Azure no longer has a Linux device's registration, **Connect** offers to [set the device up again](./docs/user-guide.md#set-up-a-device-again-after-its-azure-arc-registration-was-deleted). On a PC with Ubuntu 26.10 that took 6 minutes, and the new setup 45.
+- **Set up everything:** The approval is shorter and links to every version, permission and cost. Setup waits when a disk has too little space.
+
 ## [1.1.1425] - 2026-12-22
 
 - **Camera management on AIO 2612:** AED waits for the Event Grid creation time when it isn't in the first response. Live Data shares this fix. If management setup stopped on versions 1.1.1421 through 1.1.1424, [retry with the same account](./docs/arc-and-aio.md#retry-camera-management-setup) without deleting the namespace. A live Enable has not been verified with this release.

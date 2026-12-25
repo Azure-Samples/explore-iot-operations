@@ -63,7 +63,7 @@ See the [Advanced Guide](./quickstart/README_ADVANCED.md) for detailed technical
 
 ### Option C: Azure Edge Desktop (GUI desktop app for edge devices and clusters)
 
-Prefer a guided desktop experience without scripting? Download **[Azure Edge Desktop (AED)](./tools/azure-edge-desktop/README.md)** from [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`). It provides:
+Prefer a guided desktop experience without scripting? For trials, demos and learning, download **[Azure Edge Desktop (AED)](./tools/azure-edge-desktop/README.md)** from [GitHub Releases](https://github.com/Azure-Samples/explore-iot-operations/releases) (tag prefix `azure-edge-desktop-v*`). It provides:
 
 - Guided setup for 64-bit Linux devices, AKS Edge Essentials on x64 Windows, and a local Ubuntu and K3s evaluation in WSL 2 on Windows 11 ARM64 or x64
 - Direct connection to existing Azure Arc-enabled clusters through Azure Arc Cluster Connect
