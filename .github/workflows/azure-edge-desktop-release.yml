@@ -1,0 +1,178 @@
+# Create or verify a binary-only GitHub Release for Azure Edge Desktop (AED).
+# Large installer binaries (>100 MB) are distributed exclusively as GitHub Release
+# assets rather than committed to Git or uploaded to GitHub Pages.
+name: Azure Edge Desktop Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Workflow action: create-release (creates tagged draft/published release + SHA256SUMS.txt) or verify-release (downloads and verifies uploaded installer checksum)"
+        type: choice
+        required: true
+        default: create-release
+        options:
+          - create-release
+          - verify-release
+      version:
+        description: "Release version (X.Y.Z, for example 1.1.1426)"
+        type: string
+        required: true
+      installer_sha256:
+        description: "64-hex SHA-256 of Azure-Edge-Desktop-Setup-<version>.exe"
+        type: string
+        required: true
+      installer_size_bytes:
+        description: "Exact installer file size in bytes (for release notes)"
+        type: string
+        required: false
+        default: ""
+      eula_sha256:
+        description: "64-hex SHA-256 of the bundled Azure Edge Desktop Standalone EULA"
+        type: string
+        required: false
+        default: ""
+      draft:
+        description: "Create as a draft release so a maintainer can upload Azure-Edge-Desktop-Setup-<version>.exe before publishing"
+        type: boolean
+        required: false
+        default: true
+      prerelease:
+        description: "Mark the GitHub Release as a pre-release"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "azure-edge-desktop-release"
+  cancel-in-progress: false
+
+jobs:
+  create-release:
+    if: ${{ inputs.action == 'create-release' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate inputs and generate release assets
+        env:
+          AED_VERSION: ${{ inputs.version }}
+          AED_INSTALLER_SHA256: ${{ inputs.installer_sha256 }}
+          AED_INSTALLER_SIZE_BYTES: ${{ inputs.installer_size_bytes }}
+          AED_EULA_SHA256: ${{ inputs.eula_sha256 }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$AED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "error: version must match X.Y.Z (got '$AED_VERSION')" >&2
+            exit 1
+          fi
+          SHA_LOWER="${AED_INSTALLER_SHA256,,}"
+          if [[ ! "$SHA_LOWER" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "error: installer_sha256 must be 64 hexadecimal characters" >&2
+            exit 1
+          fi
+          if [[ -n "$AED_INSTALLER_SIZE_BYTES" && ! "$AED_INSTALLER_SIZE_BYTES" =~ ^[0-9]+$ ]]; then
+            echo "error: installer_size_bytes must be a positive integer" >&2
+            exit 1
+          fi
+          EULA_LOWER="${AED_EULA_SHA256,,}"
+          if [[ -n "$EULA_LOWER" && ! "$EULA_LOWER" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "error: eula_sha256 must be 64 hexadecimal characters when provided" >&2
+            exit 1
+          fi
+
+          TAG="azure-edge-desktop-v${AED_VERSION}"
+          ASSET="Azure-Edge-Desktop-Setup-${AED_VERSION}.exe"
+          OUT_DIR="$(mktemp -d)"
+          printf '%s  %s\n' "$SHA_LOWER" "$ASSET" > "${OUT_DIR}/SHA256SUMS.txt"
+
+          python3 - "$AED_VERSION" "$TAG" "$ASSET" "$SHA_LOWER" "$AED_INSTALLER_SIZE_BYTES" "$EULA_LOWER" "$REPO" "${OUT_DIR}/release-notes.md" <<'PY'
+          import sys
+          from pathlib import Path
+
+          version, tag, asset, sha, size_bytes, eula_sha, repo, out_path = sys.argv[1:]
+          template = Path("tools/azure-edge-desktop/RELEASE_TEMPLATE.md").read_text(encoding="utf-8")
+          size_display = f"{int(size_bytes):,} bytes" if size_bytes else "see GitHub Release asset"
+          eula_line = f"`{eula_sha}`" if eula_sha else "recorded in the installer build receipt"
+          rendered = (
+              template.replace("__VERSION__", version)
+              .replace("__TAG__", tag)
+              .replace("__ASSET__", asset)
+              .replace("__SHA256__", sha)
+              .replace("__SIZE__", size_display)
+              .replace("__EULA_SHA256__", eula_line)
+              .replace("__REPO__", repo)
+          )
+          Path(out_path).write_text(rendered, encoding="utf-8")
+          PY
+
+          echo "OUT_DIR=${OUT_DIR}" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AED_VERSION: ${{ inputs.version }}
+          IS_DRAFT: ${{ inputs.draft }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          args=(
+            release create "$RELEASE_TAG"
+            "${OUT_DIR}/SHA256SUMS.txt"
+            --repo "${GITHUB_REPOSITORY}"
+            --title "Azure Edge Desktop v${AED_VERSION}"
+            --notes-file "${OUT_DIR}/release-notes.md"
+            --target "${GITHUB_SHA}"
+          )
+          if [[ "$IS_DRAFT" == "true" ]]; then
+            args+=(--draft)
+          fi
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          gh "${args[@]}"
+          echo "Created release ${RELEASE_TAG}. Upload Azure-Edge-Desktop-Setup-${AED_VERSION}.exe, run action=verify-release, then publish."
+
+  verify-release:
+    if: ${{ inputs.action == 'verify-release' }}
+    runs-on: ubuntu-latest
+    # Draft releases require contents: write for GITHUB_TOKEN to download assets before publishing.
+    permissions:
+      contents: write
+    steps:
+      - name: Download and verify release installer checksum
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AED_VERSION: ${{ inputs.version }}
+          AED_INSTALLER_SHA256: ${{ inputs.installer_sha256 }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$AED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "error: version must match X.Y.Z" >&2
+            exit 1
+          fi
+          EXPECTED="${AED_INSTALLER_SHA256,,}"
+          if [[ ! "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "error: installer_sha256 must be 64 hexadecimal characters" >&2
+            exit 1
+          fi
+
+          TAG="azure-edge-desktop-v${AED_VERSION}"
+          ASSET="Azure-Edge-Desktop-Setup-${AED_VERSION}.exe"
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+
+          gh release download "$TAG" --repo "${GITHUB_REPOSITORY}" --pattern "$ASSET" --pattern "SHA256SUMS.txt" --dir "$WORK"
+          (cd "$WORK" && sha256sum -c SHA256SUMS.txt)
+          ACTUAL="$(sha256sum "${WORK}/${ASSET}" | awk '{print tolower($1)}')"
+          if [[ "$ACTUAL" != "$EXPECTED" ]]; then
+            echo "error: downloaded ${ASSET} SHA-256 (${ACTUAL}) != expected (${EXPECTED})" >&2
+            exit 1
+          fi
+          echo "Verified ${TAG} asset ${ASSET} matches SHA-256 ${ACTUAL}."
